@@ -92,7 +92,7 @@
     "swiper": "^12.2.0"
   },
   "devDependencies": {
-    "@codemirror/commands": "^6.11.1",
+    "@codemirror/commands": "^6.11.2",
     "@eslint/js": "^9.39.5",
     "@tailwindcss/vite": "4.3.3",
     "@testing-library/jest-dom": "7.0.1",
