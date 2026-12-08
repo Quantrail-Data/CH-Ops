@@ -115,7 +115,7 @@ export async function apiFetch(path, options = {}, type = false) {
   }
   if (res?.status === 400) {
     const d = await res.json().catch(() => ({}));
-    throw new Error(d.error || "Bad request.");
+    throw requestError(d.error || "Bad request.", res.status, d);
   }
 
   let data = null;
@@ -125,10 +125,19 @@ export async function apiFetch(path, options = {}, type = false) {
     : (data = await res.json().catch(() => ({ error: `HTTP ${res.status}` })));
 
   if (!res.ok) {
-    throw new Error(data.error || `Request failed (${res.status})`);
+    throw requestError(data.error || `Request failed (${res.status})`, res.status, data);
   }
 
   return data;
+}
+
+// An Error that also carries the HTTP status and the response body, for pages
+// that show more than the message (for example, a list of problems).
+function requestError(message, status, data) {
+  const error = new Error(message);
+  error.status = status;
+  error.data = data;
+  return error;
 }
 
 // apiFetchText - authenticated GET for endpoints that return plain text.

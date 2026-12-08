@@ -1,0 +1,12 @@
+# Copyright The OpenTelemetry Authors
+# SPDX-License-Identifier: Apache-2.0
+#
+# CHOps OTel test lab: SigNoz uses port 8080 on your computer. So the shop of
+# the OpenTelemetry Demo opens on port 8090. Inside Docker, it stays on 8080.
+# "!override" needs Docker Compose 2.24.4 or newer.
+
+services:
+  frontend-proxy:
+    ports: !override
+      - "8090:8080"
+      - "10000:10000"

@@ -1,0 +1,172 @@
+# CHOps OTel test lab.
+#
+# Part 1 (start with "docker compose up -d --build"):
+#   keeper, ch1, ch2  - the lab ClickHouse cluster: 2 shards and 1 Keeper
+#   clickstack        - ClickStack (all in one), with its own ClickHouse
+#   chops             - CHOps, built from this repository
+#   node-exporter     - Prometheus metrics, with a summary metric
+#
+# Part 2 (start with "docker compose --profile data up -d"):
+#   otel-router       - an OpenTelemetry Collector that gets the data of the
+#                       OpenTelemetry Demo and sends it to all three backends
+#   exceptions        - spans with exception events and span links
+#
+# SigNoz and the OpenTelemetry Demo run in their own Docker projects. This
+# file joins their networks: "signoz-network" and "opentelemetry-demo".
+# See README.md for the order of the steps.
+
+name: chops-otel-lab
+
+x-clickhouse: &clickhouse
+  image: clickhouse/clickhouse-server:${CH_VERSION:-26.8}
+  depends_on:
+    - keeper
+  environment: &clickhouse-env
+    # The users are in clickhouse/users.d. Without this setting, the start
+    # script of the image tries to write its own file for the user "default".
+    CLICKHOUSE_SKIP_USER_SETUP: "1"
+    CH_DEFAULT_PASSWORD: ${CH_DEFAULT_PASSWORD}
+    CH_ADMIN_PASSWORD: ${CH_ADMIN_PASSWORD}
+    CH_CHOPS_PASSWORD: ${CH_CHOPS_PASSWORD}
+    CH_OTEL_PASSWORD: ${CH_OTEL_PASSWORD}
+    CH_LIMITED_PASSWORD: ${CH_LIMITED_PASSWORD}
+  ulimits:
+    nofile: { soft: 262144, hard: 262144 }
+  healthcheck:
+    test: ["CMD-SHELL", "clickhouse client --password \"$$CH_DEFAULT_PASSWORD\" --query 'SELECT 1' > /dev/null || exit 1"]
+    interval: 10s
+    timeout: 5s
+    retries: 12
+  restart: unless-stopped
+
+services:
+  keeper:
+    image: clickhouse/clickhouse-keeper:${CH_VERSION:-26.8}
+    volumes:
+      - ./keeper/keeper_config.xml:/etc/clickhouse-keeper/keeper_config.xml:ro
+      - keeper-data:/var/lib/clickhouse-keeper
+    restart: unless-stopped
+
+  ch1:
+    <<: *clickhouse
+    hostname: ch1
+    environment:
+      <<: *clickhouse-env
+      CH_SHARD: "01"
+      CH_REPLICA: ch1
+    ports:
+      - "18123:8123"
+    volumes:
+      - ./clickhouse/config.d:/etc/clickhouse-server/config.d:ro
+      - ./clickhouse/users.d:/etc/clickhouse-server/users.d:ro
+      - ch1-data:/var/lib/clickhouse
+
+  ch2:
+    <<: *clickhouse
+    hostname: ch2
+    environment:
+      <<: *clickhouse-env
+      CH_SHARD: "02"
+      CH_REPLICA: ch2
+    volumes:
+      - ./clickhouse/config.d:/etc/clickhouse-server/config.d:ro
+      - ./clickhouse/users.d:/etc/clickhouse-server/users.d:ro
+      - ch2-data:/var/lib/clickhouse
+
+  # ClickStack: ClickHouse, the ClickStack UI (HyperDX) and its collector in one
+  # container. Its ClickHouse keeps the data in the database "default".
+  clickstack:
+    image: clickhouse/clickstack-all-in-one:${CLICKSTACK_VERSION:-latest}
+    container_name: clickstack
+    environment:
+      HYPERDX_APP_PORT: "8081"
+      INGESTION_API_KEY: ${CLICKSTACK_API_KEY}
+    ports:
+      - "8081:8081"
+    volumes:
+      - clickstack-db:/data/db
+      - clickstack-clickhouse:/var/lib/clickhouse
+    restart: unless-stopped
+
+  chops:
+    build: ../..
+    image: chops:otel-lab
+    container_name: chops-lab
+    depends_on:
+      ch1:
+        condition: service_healthy
+      ch2:
+        condition: service_healthy
+      clickstack:
+        condition: service_started
+    ports:
+      - "7720:7720"
+    environment:
+      NODE_ENV: production
+      PORT: "7720"
+      SUPER_ADMIN_1: ${CHOPS_ADMIN}
+      SUPER_ADMIN_1_PASSWORD: ${CHOPS_ADMIN_PASSWORD}
+      SUPER_ADMIN_1_EMAIL: ${CHOPS_ADMIN_EMAIL}
+      ENCRYPTION_SECRET: ${CHOPS_ENCRYPTION_SECRET}
+      DISABLE_ENV_LOGIN: "true"
+      FRONTEND_LINK: http://localhost:7720
+    volumes:
+      - chops-data:/app/data
+    networks:
+      - default
+      # CHOps reads the ClickHouse of SigNoz on this network.
+      - signoz-network
+    restart: unless-stopped
+
+  node-exporter:
+    image: prom/node-exporter:v1.9.1
+    restart: unless-stopped
+
+  # --- Part 2: the data --------------------------------------------------------
+
+  otel-router:
+    profiles: ["data"]
+    image: otel/opentelemetry-collector-contrib:${COLLECTOR_VERSION:-0.166.0}
+    container_name: otel-router
+    command: ["--config=/etc/otelcol-contrib/router.yaml"]
+    environment:
+      CLICKHOUSE_USER: otel
+      CLICKHOUSE_PASSWORD: ${CH_OTEL_PASSWORD}
+      CLICKSTACK_API_KEY: ${CLICKSTACK_API_KEY}
+    ports:
+      # For your own applications, if you want to send more data.
+      - "14317:4317"
+      - "14318:4318"
+    volumes:
+      - ./collector:/etc/otelcol-contrib:ro
+    networks:
+      default: {}
+      signoz-network: {}
+      # The collector of the OpenTelemetry Demo sends to "otel-router".
+      opentelemetry-demo: {}
+    restart: unless-stopped
+
+  exceptions:
+    profiles: ["data"]
+    image: curlimages/curl:8.11.1
+    entrypoint: ["sh", "/loadgen/exceptions.sh"]
+    volumes:
+      - ./loadgen:/loadgen:ro
+    depends_on:
+      - otel-router
+    restart: unless-stopped
+
+networks:
+  default: {}
+  signoz-network:
+    external: true
+  opentelemetry-demo:
+    external: true
+
+volumes:
+  keeper-data:
+  ch1-data:
+  ch2-data:
+  clickstack-db:
+  clickstack-clickhouse:
+  chops-data:

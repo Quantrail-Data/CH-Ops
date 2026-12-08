@@ -1,0 +1,20 @@
+{
+  "id": "otel-exporter-metrics-gauge",
+  "version": 1,
+  "provider": "OpenTelemetry Collector exporter",
+  "part": "metrics.gauge",
+  "defaultTable": "otel_metrics_gauge",
+  "fits": "Tables made by opentelemetry-collector-contrib v0.111.0 and later. TimeUnix is DateTime64(9) before v0.157.0 and DateTime from v0.157.0",
+  "detectColumns": ["MetricName", "TimeUnix", "Value", "Attributes"],
+  "rejectColumns": ["IsMonotonic", "AggregationTemporality", "BucketCounts"],
+  "fields": {
+    "metricName": { "column": "MetricName" },
+    "time": { "column": "TimeUnix", "unit": "auto" },
+    "value": { "column": "Value" },
+    "service": { "column": "ServiceName" },
+    "attributes": { "column": "Attributes" },
+    "resource": { "column": "ResourceAttributes" },
+    "unit": { "column": "MetricUnit" },
+    "description": { "column": "MetricDescription" }
+  }
+}

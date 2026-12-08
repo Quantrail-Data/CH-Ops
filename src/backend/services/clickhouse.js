@@ -204,7 +204,8 @@ export async function executeQueryWithBody({
 
   const queryId = res.headers.get("X-ClickHouse-Query-Id") || null;
 
-  if (!jsonEachRow) return { rows: [], columns: [], queryId };
+  // Without JSON the caller gets the plain text, for example of CHECK GRANT.
+  if (!jsonEachRow) return { rows: [], columns: [], queryId, text };
 
   const rows = text.trim()
     ? text

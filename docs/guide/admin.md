@@ -38,6 +38,7 @@ Every CHOps user holds exactly one of four roles, and the roles form a strict or
 | Manage storage profiles | Yes | Yes | No | No |
 | Manage notification channels | Yes | Yes | No | No |
 | Manage trusted CAs and App Config | Yes | Yes | No | No |
+| Add, change, or delete OTel sources | Yes | Yes | No | No |
 | Manage AI (Qurioz) API keys | Yes | Yes | No | No |
 | Open the User Management page | Yes | Yes | No | No |
 | Create users | Yes (any role) | Yes (editor, readonly) | No | No |
@@ -54,7 +55,7 @@ Every CHOps user holds exactly one of four roles, and the roles form a strict or
 It helps to know where CHOps enforces permissions, because it enforces them on the server, not by hiding menu items.
 
 - **The sidebar is the same for everyone.** All roles see every navigation entry, including the **Control panel** section. Nothing is removed from the menu based on role.
-- **Privileged pages gate themselves.** When a user without the required role opens an administration page, the page shows an "only available for administrators" message instead of the controls. This applies to User Management, Cluster Management, Storage Profiles, Notification Channels, Trusted CAs, App Config, AI API Keys, and Alert Rules. App Data Backup shows an "only available for superadministrators" message.
+- **Privileged pages gate themselves.** When a user without the required role opens an administration page, the page shows an "only available for administrators" message instead of the controls. This applies to User Management, Cluster Management, Storage Profiles, Notification Channels, Trusted CAs, App Config, AI API Keys, OTel Sources, and Alert Rules. App Data Backup shows an "only available for superadministrators" message.
 - **The server is the final authority.** CHOps checks every write action again on the backend API, so nobody can bypass a permission with a direct API call or by editing the page. The rules below describe that server-side enforcement, which is the behavior you can rely on.
 
 For readers who work at the API level, the guards map to routes as follows. Most `GET` list endpoints are open to any logged-in user. The table shows the write actions and the `GET` endpoints that need a higher role.
@@ -73,6 +74,7 @@ For readers who work at the API level, the guards map to routes as follows. Most
 | `/api/cluster` | `POST`/`PUT`/`DELETE` | Admin |
 | `/api/storage` | profile test, update, delete | Admin |
 | `/api/trusted-cas`, `/api/app-config` | all | Admin |
+| `/api/otel/sources`, `/api/otel/tables`, `/api/otel/columns`, `/api/otel/clickhouse-clusters` | `POST`/`PUT`/`DELETE`, detect, apply mapping, preview, and the cluster, table and column lists | Admin |
 | `/api/app-backup` | `POST`/`GET`/`PUT` | Super admin |
 | `/api/qurioz/api-keys` | create/update/delete/select/check/read value | Admin |
 | `/api/settings/:key` for `backup_profiles`, `app_backup_config`, `k8s.enabled`, `backup.exclude_k8s_credentials` | write/delete | Admin |
@@ -268,6 +270,8 @@ CHOps supports up to 3 ClickHouse&reg; clusters, with a combined maximum of 18 n
 6. Click **Create Cluster**. The navbar cluster dropdown updates automatically.
 
 To edit a cluster, click **Edit** on the cluster card. To delete a cluster, click the delete button (trash icon) on the card.
+
+When you delete a cluster, CHOps also deletes its [OTel sources](otel.md#2-otel-sources). The data in ClickHouse&reg; does not change.
 
 When you add a cluster, CHOps adds the alert templates as rules for that cluster and leaves these rules off. See [Alert templates](alerting.md#alert-templates).
 
@@ -470,8 +474,8 @@ Keep the same `ENCRYPTION_SECRET` as the original server. CHOps needs the secret
 
 Limits on how CHOps behaves. A change applies at once, with no restart.
 
-The page has five tabs: Exports, Queries, Security, Kubernetes, and DB RBAC. All
-tabs are open to admins and super admins.
+The page has six tabs: Exports, Queries, Security, Kubernetes, DB RBAC, and OTel.
+All tabs are open to admins and super admins.
 
 ### How a setting is found
 
@@ -576,3 +580,24 @@ ClickHouse keeps both values in its server configuration, and no system table
 shows them. CHOps uses the ClickHouse defaults, `default` and **On**. Change them
 only when your servers use other values. The profile name is text, from 1 to
 128 characters, so it has no smallest and largest value like the other settings.
+
+### OTel
+
+Limits of the [OTel pages](otel.md).
+
+| Setting | Default | Warning above | What it does |
+| --- | --- | --- | --- |
+| Default time range | 60 minutes | 1440 minutes | The time range of an OTel page when the user has not chosen one. |
+| Longest time range | 168 hours | 168 hours | Users cannot query a longer range. |
+| Rows in a table | 1000 | 10000 | The most rows an OTel table on a page shows. |
+| Query time limit | 30 seconds | 120 seconds | ClickHouse&reg; stops an OTel query that runs longer (`max_execution_time`). |
+| Live tails at a time | 10 | 25 | For each cluster. |
+| Shortest live tail interval | 5 seconds | none | Users cannot refresh a live tail more often. 5 seconds is also the lowest value. |
+| Lines for each live tail refresh | 500 | 1000 | More lines than this in one refresh show a message to add a filter. |
+| Longest service map window | 60 minutes | 60 minutes | The service map joins spans to their parents in this window. |
+
+**A value above the warning needs a confirmation.** OTel tables are often the
+largest tables of a cluster. A long time range, many rows or a long time limit
+lets one user run a query that slows down the cluster for everyone, also for the
+applications that write to it. When a value is above its warning, the OTel
+Storage page also shows a warning.

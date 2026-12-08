@@ -50,6 +50,15 @@ const NotificationChannels = lazy(
   () => import("../admin/NotificationChannels.jsx"),
 );
 const TrustedCas = lazy(() => import("../admin/TrustedCas.jsx"));
+const OtelSources = lazy(() => import("../otel/OtelSources.jsx"));
+const OtelStorage = lazy(() => import("../otel/OtelStorage.jsx"));
+const OtelTraces = lazy(() => import("../otel/OtelTraces.jsx"));
+const ServiceMap = lazy(() => import("../otel/ServiceMap.jsx"));
+const QueryTrace = lazy(() => import("../otel/QueryTrace.jsx"));
+const OtelLogs = lazy(() => import("../otel/OtelLogs.jsx"));
+const OtelMetrics = lazy(() => import("../otel/OtelMetrics.jsx"));
+const OtelExceptions = lazy(() => import("../otel/OtelExceptions.jsx"));
+const OtelSetup = lazy(() => import("../otel/OtelSetup.jsx"));
 const AppConfig = lazy(() => import("../admin/AppConfig.jsx"));
 const RbacViewGrants = lazy(() => import("../rbac/RbacViewGrants.jsx"));
 const RbacUsers = lazy(() => import("../rbac/RbacUsers.jsx"));
@@ -119,6 +128,16 @@ const CORE_ROUTES = [
   ["admin/api-management", ApiManagement],
   ["admin/channels", NotificationChannels],
   ["admin/trusted-cas", TrustedCas],
+  ["admin/otel-sources", OtelSources],
+  ["otel/traces", OtelTraces],
+  ["otel/traces/:traceId", OtelTraces],
+  ["otel/logs", OtelLogs],
+  ["otel/metrics", OtelMetrics],
+  ["otel/exceptions", OtelExceptions],
+  ["otel/setup", OtelSetup],
+  ["otel/service-map", ServiceMap],
+  ["otel/query-trace", QueryTrace],
+  ["otel/storage", OtelStorage],
   ["admin/app-config", AppConfig],
   ["/qurioz", QuriozChatComponent],
   ["/qurioz/:session_id?", QuriozChatComponent],

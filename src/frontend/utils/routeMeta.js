@@ -114,5 +114,27 @@ export const BREADCRUMB_MAP = {
   "admin/api-management": ["Control Panel", "API Management"],
   "admin/channels": ["Control Panel", "Notification Channels"],
   "admin/trusted-cas": ["Control Panel", "Trusted Certificate Authorities"],
+  "admin/otel-sources": ["Control Panel", "OTel Sources"],
+  "otel/traces": ["OTel", "Traces"],
+  "otel/logs": ["OTel", "Logs"],
+  "otel/metrics": ["OTel", "Metrics"],
+  "otel/exceptions": ["OTel", "Exceptions"],
+  "otel/setup": ["OTel", "Setup"],
+  "otel/service-map": ["OTel", "Service Map"],
+  "otel/query-trace": ["OTel", "Traces"],
+  "otel/storage": ["OTel", "Storage"],
   "admin/app-config": ["Control Panel", "App Config"],
 };
+
+// The known route of a path with extra parts, for example "otel/traces" for
+// "otel/traces/4bf92f35". The sidebar and the breadcrumb use it.
+export function baseRoute(route) {
+  let current = String(route || "");
+  while (current) {
+    if (BREADCRUMB_MAP[current]) return current;
+    const slash = current.lastIndexOf("/");
+    if (slash < 0) break;
+    current = current.slice(0, slash);
+  }
+  return route;
+}

@@ -48,6 +48,17 @@
     - [Users](/guide/rbac.md#users)
     - [Roles](/guide/rbac.md#roles)
     - [Settings Profiles](/guide/rbac.md#settings-profiles)
+  - OTel
+    - [OTel Sources](/guide/otel.md#2-otel-sources)
+    - [Traces](/guide/otel.md#5-traces)
+    - [Logs](/guide/otel.md#8-logs)
+    - [Metrics](/guide/otel.md#9-metrics)
+    - [Exceptions](/guide/otel.md#10-exceptions)
+    - [Alerts from the OTel pages](/guide/otel.md#11-alerts-from-the-otel-pages)
+    - [Saved views](/guide/otel.md#12-saved-views)
+    - [Service Map](/guide/otel.md#7-service-map)
+    - [Storage](/guide/otel.md#13-storage)
+    - [OTel Setup](/guide/otel.md#14-otel-setup)
   - Backups
     - [Data Lifecycle](/guide/backups.md)
   - Control Panel
@@ -58,6 +69,7 @@
     - [Connecting a Kubernetes Cluster](/guide/kubernetes-connect.md)
     - [Connecting a Cluster Managed by OCKO](/guide/kubernetes-ocko.md)
     - [Storage Profiles](/guide/admin.md#storage-profiles)
+    - [OTel Sources](/guide/otel.md#2-otel-sources)
     - [Notification Channels](/guide/alerting.md#alert-channels)
     - [App Data Backup](/guide/admin.md#app-data-backup)
     - [App Config](/guide/admin.md#app-config)

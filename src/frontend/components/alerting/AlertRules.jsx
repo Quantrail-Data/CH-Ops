@@ -15,6 +15,7 @@ import ToggleSwitch from "../common/ToggleSwitch.jsx";
 import useEmptyContainerHeight from "../../hooks/useEmptyContainerHeight.js";
 import { Button, Input, FormField, Notice } from "../ui/index.jsx";
 import { Modal } from "../ui/modal.jsx";
+import { takeAlertDraft } from "./alertDraft.js";
 
 const ROLE_LEVEL = { readonly: 0, editor: 1, admin: 2, superadmin: 3 };
 const SEVS = ["info", "warning", "critical"];
@@ -78,6 +79,8 @@ export default function AlertRules({ mainRef }) {
     useState(false);
   const [testResults, setTestResults] = useState(null);
   const [isTesting, setIsTesting] = useState(false);
+  // Set when the form was filled by "Create alert" on the OTel pages.
+  const [otelDraft, setOtelDraft] = useState(null);
   const testResultsRef = useRef(null);
 
   // calculate the Height of application main container app-main
@@ -150,6 +153,18 @@ export default function AlertRules({ mainRef }) {
   useEffect(() => {
     load();
   }, []);
+
+  // A rule from "Create alert" on the OTel pages opens in the form.
+  useEffect(() => {
+    if (!isAdmin) return;
+    const draft = takeAlertDraft();
+    if (!draft) return;
+    const { otel, ...values } = draft;
+    resetForm();
+    setF((previous) => ({ ...previous, ...values }));
+    setOtelDraft(otel);
+    setShowForm(true);
+  }, [isAdmin]);
 
   useEffect(() => {
     if (!isAdmin) return;
@@ -243,6 +258,7 @@ export default function AlertRules({ mainRef }) {
     setEditingTemplateId(null);
     setTestResults(null);
     setCronError("");
+    setOtelDraft(null);
   }
 
   function templateFormValues(template) {
@@ -600,6 +616,18 @@ export default function AlertRules({ mainRef }) {
               <Icon className="ti ti-x"></Icon>
             </Button>
           </div>
+          {otelDraft && (
+            <Notice tone="info" style={{ marginBottom: 14 }}>
+              <span>
+                This rule comes from the OTel pages. The SQL reads the last{" "}
+                {otelDraft.minutes} minutes, so keep the schedule at every{" "}
+                {otelDraft.minutes} minutes. The rule runs on one node only: the
+                SQL reads the data of the whole cluster, so on more nodes it
+                would fire once for each node. The value was{" "}
+                {otelDraft.valueText} when you made the rule.
+              </span>
+            </Notice>
+          )}
           <div
             style={{
               display: "grid",

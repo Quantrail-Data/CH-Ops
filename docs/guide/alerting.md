@@ -42,7 +42,7 @@ Find them under **Custom Alerts**, then **Alert Rules**. Only admins and super a
 
 While the browser tab is visible, the page loads the rules and channels again every 30 seconds, so the status of each rule stays current. A form that you are editing stays as it is.
 
-To create a rule, click **New Rule**. To start from a ready-made rule, click **New from template** (see [Alert templates](#alert-templates)). The form has these fields:
+To create a rule, click **New Rule**. To start from a ready-made rule, click **New from template** (see [Alert templates](#alert-templates)). To make a rule from a chart of spans, log lines or metrics, click **Create alert** on the OTel pages (see [Alerts from the OTel pages](otel.md#11-alerts-from-the-otel-pages)). The form has these fields:
 
 | Field | What it does |
 |---|---|

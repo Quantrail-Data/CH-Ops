@@ -1,0 +1,1017 @@
+/* SPDX-License-Identifier: Apache-2.0 */
+/* otel.css - styles of the OTel pages and the OTel Sources screen. */
+
+.otel-intro {
+  font-size: 0.8125rem;
+  color: var(--text-muted);
+  margin-bottom: 20px;
+  max-width: 760px;
+}
+
+.otel-muted {
+  color: var(--text-muted);
+}
+
+.otel-small {
+  font-size: 0.75rem;
+}
+
+.otel-required {
+  color: var(--color-danger);
+}
+
+.otel-problem {
+  color: var(--color-danger);
+  font-size: 0.75rem;
+  margin: 4px 0;
+}
+
+.otel-source,
+.otel-mapping,
+.otel-settings,
+.otel-tables {
+  padding: 16px;
+  margin-bottom: 12px;
+}
+
+.otel-source-header,
+.otel-mapping-header,
+.otel-section-title {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 12px;
+  margin-bottom: 8px;
+}
+
+.otel-source-name,
+.otel-mapping-title,
+.otel-section-title {
+  font-weight: 600;
+}
+
+.otel-mapping-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-shrink: 0;
+}
+
+.otel-mapping-line {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+  padding: 6px 0;
+  border-top: 1px solid var(--border-default);
+  font-size: 0.8125rem;
+}
+
+.otel-part-label {
+  min-width: 130px;
+  font-weight: 600;
+}
+
+.otel-settings {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px;
+}
+
+.otel-editor-body {
+  flex: 1;
+  overflow-y: auto;
+  padding: 16px;
+}
+
+.otel-editor-footer {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px;
+  padding: 12px 16px;
+  border-top: 1px solid var(--border-default);
+}
+
+.otel-editor-footer .otel-muted {
+  margin-right: auto;
+}
+
+.otel-table-scroll {
+  overflow-x: auto;
+}
+
+.otel-review-table td {
+  vertical-align: top;
+}
+
+.otel-unit {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.otel-samples {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  max-width: 420px;
+}
+
+.otel-sample {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-family: var(--font-code);
+  font-size: 0.6875rem;
+  min-width: 0;
+}
+
+.otel-sample-raw,
+.otel-sample-value {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  max-width: 190px;
+}
+
+.otel-sample-raw {
+  color: var(--text-muted);
+}
+
+.otel-kpis {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+  gap: 10px;
+  margin-bottom: 12px;
+}
+
+.otel-charts {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(380px, 1fr));
+  gap: 12px;
+  margin-bottom: 12px;
+}
+
+.otel-no-chart {
+  display: flex;
+  align-items: center;
+  padding: 16px;
+}
+
+.otel-link {
+  background: none;
+  border: none;
+  padding: 0;
+  color: var(--accent);
+  cursor: pointer;
+  text-decoration: underline;
+}
+
+/* --- Traces and Service Map ------------------------------------------------ */
+
+.otel-toolbar {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.otel-custom-range {
+  display: flex;
+  align-items: flex-end;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.otel-filters {
+  padding: 12px 16px;
+  margin-bottom: 12px;
+}
+
+.otel-filter-row,
+.otel-attribute-filters,
+.otel-attribute-new {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.otel-attribute-filters {
+  margin-top: 8px;
+}
+
+.otel-check {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.8125rem;
+  white-space: nowrap;
+}
+
+.otel-chip-remove {
+  margin-left: 4px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  cursor: pointer;
+}
+
+.otel-section {
+  padding: 12px 16px;
+  margin-bottom: 12px;
+}
+
+.otel-charts-title {
+  align-items: center;
+}
+
+.otel-red-charts {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+  margin-bottom: 12px;
+}
+
+.otel-table-tall {
+  max-height: 420px;
+  overflow-y: auto;
+}
+
+.otel-compact-table td,
+.otel-compact-table th {
+  padding-top: 5px;
+  padding-bottom: 5px;
+  font-size: 0.8125rem;
+}
+
+.otel-number,
+.data-table th.otel-number {
+  text-align: right;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+.otel-nowrap {
+  white-space: nowrap;
+}
+
+.otel-ellipsis {
+  max-width: 320px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.otel-clickable {
+  cursor: pointer;
+}
+
+.otel-clickable:hover td {
+  background: var(--bg-hover, rgba(127, 127, 127, 0.08));
+}
+
+.otel-error-text {
+  color: var(--color-danger);
+}
+
+.otel-trace-header {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-bottom: 12px;
+}
+
+.otel-trace-id code {
+  font-size: 0.8125rem;
+  word-break: break-all;
+}
+
+.otel-service-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 14px;
+  margin: 4px 0 10px;
+  font-size: 0.75rem;
+}
+
+.otel-legend-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.otel-legend-swatch {
+  width: 10px;
+  height: 10px;
+  border-radius: 2px;
+}
+
+.otel-trace-body,
+.otel-map-body.has-panel {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 380px;
+  gap: 12px;
+  align-items: start;
+}
+
+.otel-waterfall {
+  padding: 8px;
+  min-width: 0;
+}
+
+.otel-span-details,
+.otel-map-panel {
+  padding: 12px 16px;
+  min-width: 0;
+  max-height: 720px;
+  overflow-y: auto;
+}
+
+.otel-span-facts {
+  display: grid;
+  grid-template-columns: max-content minmax(0, 1fr);
+  gap: 4px 12px;
+  font-size: 0.8125rem;
+  margin-bottom: 12px;
+  overflow-wrap: anywhere;
+}
+
+.otel-detail-block {
+  margin-top: 12px;
+}
+
+.otel-detail-title {
+  font-weight: 600;
+  font-size: 0.8125rem;
+  margin-bottom: 4px;
+}
+
+.otel-kv-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.75rem;
+}
+
+.otel-kv-table td,
+.otel-kv-table th {
+  padding: 3px 6px;
+  border-top: 1px solid var(--border-default);
+  vertical-align: top;
+  text-align: left;
+}
+
+.otel-kv-key {
+  color: var(--text-muted);
+  width: 40%;
+  overflow-wrap: anywhere;
+}
+
+.otel-kv-value {
+  overflow-wrap: anywhere;
+  font-family: var(--font-mono, monospace);
+}
+
+.otel-event {
+  padding: 6px 0;
+  border-top: 1px solid var(--border-default);
+  font-size: 0.8125rem;
+}
+
+.otel-map-bar {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-bottom: 10px;
+}
+
+.otel-map-bar .otel-mapping-actions {
+  margin-left: auto;
+}
+
+.otel-map-canvas {
+  height: calc(100vh - 230px);
+  min-height: 460px;
+  padding: 0;
+  overflow: hidden;
+}
+
+.otel-map-canvas .react-flow {
+  --xy-background-color: transparent;
+  --xy-minimap-background-color: var(--bg-surface);
+  --xy-minimap-mask-background-color: rgba(127, 127, 127, 0.25);
+}
+
+.otel-map-edge-label {
+  position: absolute;
+  padding: 0 3px;
+  border-radius: 3px;
+  background: var(--bg-surface);
+  color: var(--text-secondary);
+  font-size: 10px;
+  white-space: nowrap;
+  pointer-events: none;
+}
+
+.otel-map-node {
+  width: 210px;
+  height: 62px;
+  padding: 6px 10px;
+  background: var(--bg-surface);
+  border: 1px solid var(--border-default);
+  border-radius: var(--radius-sm, 6px);
+  box-shadow: var(--shadow-sm);
+  font-size: 0.75rem;
+  color: var(--text-primary);
+}
+
+.otel-map-node.has-errors {
+  border-color: var(--color-danger);
+}
+
+.otel-map-node.is-selected {
+  outline: 2px solid var(--text-accent, #4f7cff);
+}
+
+.otel-map-node.is-dimmed {
+  opacity: 0.3;
+}
+
+.react-flow.is-far .otel-map-node-name,
+.react-flow.is-far .otel-map-node-stats {
+  display: none;
+}
+
+/* The arrows are too small to see when the map is far, and slow to draw. */
+.react-flow.is-far .react-flow__edge-path {
+  marker-end: none;
+  shape-rendering: optimizeSpeed;
+}
+
+.otel-map-node-name {
+  font-weight: 600;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.otel-map-node-stats {
+  display: flex;
+  justify-content: space-between;
+  gap: 6px;
+  margin-top: 6px;
+  color: var(--text-secondary);
+  white-space: nowrap;
+}
+
+@media (max-width: 1100px) {
+  .otel-red-charts {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .otel-trace-body,
+  .otel-map-body.has-panel {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.otel-tables-hint {
+  margin: 2px 0 6px;
+}
+
+.otel-part-row {
+  display: grid;
+  grid-template-columns: 160px minmax(0, 1fr) minmax(0, 1.4fr);
+  align-items: center;
+  gap: 8px;
+  padding: 6px 0;
+  border-top: 1px solid var(--border-default);
+  font-size: 0.8125rem;
+}
+
+.otel-part-problem {
+  grid-column: 2 / -1;
+}
+
+/* --- Logs ------------------------------------------------------------------- */
+
+.otel-filter-row-second {
+  margin-top: 8px;
+}
+
+.otel-severity-toggles {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+
+.otel-severity-toggle {
+  padding: 3px 8px;
+  border: 1px solid var(--border-default);
+  border-radius: 999px;
+  background: transparent;
+  color: var(--text-secondary);
+  font-size: 0.75rem;
+  cursor: pointer;
+}
+
+.otel-severity-toggle.is-on {
+  color: var(--text-primary);
+  border-color: currentColor;
+  font-weight: 600;
+}
+
+.otel-severity {
+  display: inline-block;
+  min-width: 46px;
+  padding: 0 6px;
+  border-radius: 4px;
+  font-size: 0.6875rem;
+  font-weight: 600;
+  line-height: 18px;
+  text-align: center;
+  text-transform: uppercase;
+  background: var(--bg-hover, rgba(127, 127, 127, 0.12));
+  color: var(--text-secondary);
+}
+
+.otel-severity-fatal,
+.otel-severity-error {
+  color: var(--color-danger);
+}
+
+.otel-severity-warn {
+  color: var(--color-warning);
+}
+
+.otel-severity-info {
+  color: var(--color-info);
+}
+
+.otel-log-body-grid.has-panel {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 420px;
+  gap: 12px;
+  align-items: start;
+}
+
+.otel-log-card {
+  min-width: 0;
+}
+
+.otel-log-list {
+  height: calc(100vh - 470px);
+  min-height: 320px;
+  overflow-y: auto;
+  border-top: 1px solid var(--border-default);
+}
+
+.otel-log-row {
+  position: absolute;
+  left: 0;
+  right: 0;
+  display: grid;
+  /* In rem, so the columns grow with the text on wide screens. */
+  grid-template-columns: 11rem 4rem 8.125rem minmax(0, 1fr);
+  align-items: center;
+  gap: 8px;
+  padding: 0 8px;
+  border-bottom: 1px solid var(--border-default);
+  font-size: 0.8125rem;
+  cursor: pointer;
+}
+
+.otel-log-row:hover,
+.otel-log-row.is-selected {
+  background: var(--bg-hover, rgba(127, 127, 127, 0.08));
+}
+
+.otel-log-time {
+  font-variant-numeric: tabular-nums;
+  color: var(--text-secondary);
+  white-space: nowrap;
+}
+
+.otel-log-service,
+.otel-log-text {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.otel-log-text {
+  font-family: var(--font-mono, monospace);
+  font-size: 0.75rem;
+}
+
+.otel-log-body {
+  margin: 0;
+  padding: 8px;
+  max-height: 280px;
+  overflow: auto;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  font-size: 0.75rem;
+  background: var(--bg-hover, rgba(127, 127, 127, 0.08));
+  border-radius: 4px;
+}
+
+.otel-live-dot {
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  margin-right: 4px;
+  border-radius: 50%;
+  background: var(--color-success, #30a46c);
+  animation: otel-live-blink 1.6s ease-in-out infinite;
+}
+
+@keyframes otel-live-blink {
+  50% {
+    opacity: 0.3;
+  }
+}
+
+@media (max-width: 1100px) {
+  .otel-log-body-grid.has-panel {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* --- Metrics ---------------------------------------------------------------- */
+
+.otel-metrics-grid {
+  display: grid;
+  grid-template-columns: 320px minmax(0, 1fr);
+  gap: 12px;
+  align-items: start;
+}
+
+.otel-metrics-main {
+  min-width: 0;
+}
+
+.otel-metric-list {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  position: sticky;
+  top: 8px;
+}
+
+.otel-metric-count {
+  padding: 0 2px;
+}
+
+.otel-metric-scroll {
+  height: calc(100vh - 280px);
+  min-height: 280px;
+  overflow-y: auto;
+  border-top: 1px solid var(--border-default);
+}
+
+.otel-metric-row {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 6px 8px;
+  line-height: 1.35;
+  border: 0;
+  border-bottom: 1px solid var(--border-default);
+  background: transparent;
+  color: var(--text-primary);
+  text-align: left;
+  font-size: 0.8125rem;
+  cursor: pointer;
+}
+
+.otel-metric-row:hover,
+.otel-metric-row.is-selected {
+  background: var(--bg-hover, rgba(127, 127, 127, 0.08));
+}
+
+.otel-metric-row.is-selected {
+  box-shadow: inset 3px 0 0 var(--color-accent, var(--color-info));
+}
+
+.otel-metric-name,
+.otel-metric-description {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+/* The lines of a row never shrink, so the name is never cut off. */
+.otel-metric-name,
+.otel-metric-meta {
+  flex-shrink: 0;
+}
+
+.otel-metric-name {
+  font-family: var(--font-mono, monospace);
+}
+
+.otel-metric-meta {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  font-size: 0.75rem;
+}
+
+.otel-dialog-title {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 14px;
+  font-weight: 600;
+}
+
+.otel-dialog-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+  margin-top: 16px;
+}
+
+@media (max-width: 900px) {
+  .otel-metrics-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .otel-metric-list {
+    position: static;
+  }
+
+  .otel-metric-scroll {
+    height: 240px;
+    min-height: 0;
+  }
+}
+
+/* --- Saved views -------------------------------------------------------------- */
+
+.otel-check {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.875rem;
+  cursor: pointer;
+}
+
+.otel-view-list {
+  display: flex;
+  flex-direction: column;
+  max-height: 50vh;
+  overflow-y: auto;
+}
+
+.otel-view-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 8px 0;
+  border-bottom: 1px solid var(--border-default);
+}
+
+.otel-view-name {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.otel-view-actions {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.otel-view-menu-name {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+/* --- Charts of spans and log lines ---------------------------------------------- */
+
+.otel-chart-closed {
+  margin: 4px 0 12px;
+}
+
+.otel-signal-chart .otel-filter-row {
+  margin-bottom: 8px;
+}
+
+.otel-link-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  overflow-wrap: anywhere;
+}
+
+/* --- Trace tools: error steps and collapse ----------------------------------------- */
+
+.otel-trace-tools {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 16px;
+  margin-bottom: 8px;
+}
+
+.otel-trace-tool-group {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px;
+}
+
+/* --- Event deltas ------------------------------------------------------------------ */
+
+.otel-deltas .otel-filter-row {
+  margin-bottom: 8px;
+}
+
+.otel-deltas-value {
+  max-width: 420px;
+  overflow-wrap: anywhere;
+}
+
+.otel-share {
+  display: inline-block;
+  width: 80px;
+  height: 8px;
+  margin-right: 6px;
+  border-radius: 4px;
+  background: var(--border-default);
+  vertical-align: middle;
+  overflow: hidden;
+}
+
+.otel-share-bar {
+  display: block;
+  height: 100%;
+  border-radius: 4px;
+}
+
+.otel-share-bar.is-a {
+  background: var(--color-danger, #e5484d);
+}
+
+.otel-share-bar.is-b {
+  background: var(--color-info, #3e8bf5);
+}
+
+/* --- Exceptions ------------------------------------------------------------------- */
+
+.otel-exceptions-grid.has-panel {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 460px;
+  gap: 12px;
+  align-items: start;
+}
+
+.otel-exceptions-grid > .card {
+  min-width: 0;
+}
+
+.otel-right {
+  text-align: right;
+}
+
+.otel-exception-cell {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+
+.otel-exception-message {
+  overflow-wrap: anywhere;
+}
+
+.otel-exceptions-table tr.is-selected td {
+  background: var(--bg-hover, rgba(127, 127, 127, 0.08));
+}
+
+.otel-sparkline-cell {
+  color: var(--color-danger, #e5484d);
+}
+
+.otel-sparkline {
+  display: block;
+}
+
+.otel-stack {
+  max-height: 320px;
+  margin: 4px 0 0;
+  padding: 8px;
+  overflow: auto;
+  border-radius: var(--radius-sm, 6px);
+  background: var(--bg-subtle, rgba(127, 127, 127, 0.08));
+  font-family: var(--font-mono, monospace);
+  font-size: 0.75rem;
+  white-space: pre;
+}
+
+@media (max-width: 1100px) {
+  .otel-exceptions-grid.has-panel {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* Exception text wraps, so the table fits its card. */
+.otel-exceptions-table td.otel-exception-cell,
+.otel-exception-details td.otel-exception-message {
+  white-space: normal;
+}
+
+.otel-exceptions-table td.otel-exception-cell {
+  display: table-cell;
+}
+
+.otel-exceptions-table td.otel-exception-cell .badge {
+  margin-right: 8px;
+}
+
+.otel-exceptions-table {
+  width: 100%;
+}
+
+.otel-occurrences {
+  max-height: 50vh;
+  overflow-y: auto;
+}
+
+.otel-occurrence {
+  padding: 6px 0;
+  border-bottom: 1px solid var(--border-default);
+}
+
+.otel-occurrence-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+/* Write actions: the ClickHouse user, the grants and the SQL before it runs. */
+.otel-write-user {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 12px;
+  padding: 8px 10px;
+  border: 1px solid var(--border-default);
+  border-radius: var(--radius-sm, 6px);
+  font-size: 0.8125rem;
+}
+
+.otel-grant-list {
+  margin: 4px 0 8px;
+  padding: 0;
+  list-style: none;
+  font-size: 0.8125rem;
+}
+
+.otel-grant-list li {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 4px;
+}
+
+.otel-write-plan {
+  margin-top: 12px;
+}
+
+.otel-setup-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+  gap: 12px;
+}
+
+.otel-code-block {
+  position: relative;
+}
+
+.otel-code-block .otel-stack {
+  max-height: 420px;
+}
+
+.otel-code-block .otel-copy {
+  position: absolute;
+  top: 6px;
+  right: 6px;
+}

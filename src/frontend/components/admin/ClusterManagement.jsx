@@ -890,8 +890,8 @@ function startEditK8s(cluster) {
         }
         detail={
           deleting?.kind === "k8s"
-            ? "Nothing in Kubernetes is changed, and the Kubernetes connection is kept so it can be used for other installations. Dashboards and alerts that point at this cluster will stop working."
-            : "Dashboards and alerts that point at this cluster will stop working."
+            ? "Nothing in Kubernetes is changed, and the Kubernetes connection is kept so it can be used for other installations. Dashboards and alerts that point at this cluster will stop working. Its OTel sources are deleted."
+            : "Dashboards and alerts that point at this cluster will stop working. Its OTel sources are deleted."
         }
         confirmLabel="Delete cluster"
         onCancel={() => setDeleting(null)}

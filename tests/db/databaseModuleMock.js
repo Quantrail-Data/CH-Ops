@@ -25,6 +25,9 @@ export function databaseModuleMock(db, sqlite) {
     k8sHealthState: schema.k8sHealthState,
     k8sHealthAlertConfigs: schema.k8sHealthAlertConfigs,
     trustedCas: schema.trustedCas,
+    otelSources: schema.otelSources,
+    otelMappings: schema.otelMappings,
+    otelSavedViews: schema.otelSavedViews,
     rawSqlite: sqlite,
     assertDatabaseReadable: () => {},
   };

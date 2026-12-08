@@ -50,6 +50,7 @@ import dashboardsRoute from "./routes/dashboards.js";
 import usersRoute from "./routes/users.js";
 import clusterRoute from "./routes/cluster.js";
 import k8sRoute from "./routes/k8s.js";
+import otelRoute from "./routes/otel.js";
 import appBackupRoute from "./routes/appBackup.js";
 import apiKeysRoute from "./routes/apiKeys.js";
 import exportRoute, { downloadRouter } from "./routes/export.js";
@@ -202,6 +203,7 @@ app.use("/api/dashboards", authMiddleware, rateLimiter(10000, 60), dashboardsRou
 app.use("/api/users", authMiddleware, rateLimiter(10000, 60), usersRoute);
 app.use("/api/cluster", authMiddleware, rateLimiter(10000, 60), clusterRoute);
 app.use("/api/k8s", authMiddleware, rateLimiter(10000, 60), k8sRoute);
+app.use("/api/otel", authMiddleware, rateLimiter(10000, 60), otelRoute);
 app.use(
   "/api/app-backup",
   authMiddleware,

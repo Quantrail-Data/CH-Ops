@@ -338,11 +338,73 @@ function upgradeToFirstNumberedSchema(sqlite) {
   rebuildAppUserIfPasswordRequired(sqlite);
 }
 
+// OTel sources: a set of OTel tables on one cluster, with one confirmed mapping
+// for each table (see src/backend/otel). Deleting a source deletes its mappings
+// in services/otelSources.js, so no foreign key setting is needed.
+function addOtelSourceTables(sqlite) {
+  sqlite.exec(`
+    CREATE TABLE IF NOT EXISTS otel_source (
+      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      cluster_id TEXT NOT NULL,
+      name TEXT NOT NULL,
+      query_mode TEXT NOT NULL DEFAULT 'direct',
+      ch_cluster_name TEXT,
+      created_by TEXT,
+      created_at TEXT DEFAULT (datetime('now')),
+      updated_at TEXT DEFAULT (datetime('now')),
+      UNIQUE (cluster_id, name)
+    );
+    CREATE TABLE IF NOT EXISTS otel_mapping (
+      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      source_id INTEGER NOT NULL,
+      part TEXT NOT NULL,
+      base_mapping_id TEXT,
+      base_mapping_version INTEGER,
+      database_name TEXT NOT NULL,
+      table_name TEXT NOT NULL,
+      fields_json TEXT NOT NULL,
+      column_types_json TEXT NOT NULL,
+      confirmed_by TEXT,
+      confirmed_at TEXT DEFAULT (datetime('now')),
+      UNIQUE (source_id, part)
+    );
+  `);
+}
+
+// Saved views of the OTel pages: a name and the URL query of a page.
+function addOtelSavedViewTable(sqlite) {
+  sqlite.exec(`
+    CREATE TABLE IF NOT EXISTS otel_saved_view (
+      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      cluster_id TEXT NOT NULL,
+      source_id INTEGER NOT NULL,
+      page TEXT NOT NULL,
+      name TEXT NOT NULL,
+      query TEXT NOT NULL,
+      owner TEXT NOT NULL,
+      shared INTEGER NOT NULL DEFAULT 0,
+      created_at TEXT DEFAULT (datetime('now')),
+      updated_at TEXT DEFAULT (datetime('now')),
+      UNIQUE (cluster_id, owner, page, name)
+    );
+  `);
+}
+
 export const MIGRATIONS = [
   {
     version: 1,
     description: "Bring a database from any earlier version to the first numbered schema",
     up: upgradeToFirstNumberedSchema,
+  },
+  {
+    version: 2,
+    description: "Add otel_source and otel_mapping for the OTel pages",
+    up: addOtelSourceTables,
+  },
+  {
+    version: 3,
+    description: "Add otel_saved_view for the saved views of the OTel pages",
+    up: addOtelSavedViewTable,
   },
   // Add the next migration here, for example:
   // {

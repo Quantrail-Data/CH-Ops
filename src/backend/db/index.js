@@ -58,6 +58,9 @@ export const k8sConnections = schema.k8sConnections;
 export const k8sHealthState = schema.k8sHealthState;
 export const k8sHealthAlertConfigs = schema.k8sHealthAlertConfigs;
 export const trustedCas = schema.trustedCas;
+export const otelSources = schema.otelSources;
+export const otelMappings = schema.otelMappings;
+export const otelSavedViews = schema.otelSavedViews;
 
 // The raw handle, for the cluster storage migration.
 export const rawSqlite = sqlite;

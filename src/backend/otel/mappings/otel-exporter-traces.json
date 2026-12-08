@@ -1,0 +1,83 @@
+{
+  "id": "otel-exporter-traces",
+  "version": 2,
+  "provider": "OpenTelemetry Collector exporter",
+  "part": "traces",
+  "defaultTable": "otel_traces",
+  "fits": "Tables made by opentelemetry-collector-contrib v0.111.0 and later",
+  "detectColumns": [
+    "TraceId",
+    "SpanId",
+    "ParentSpanId",
+    "SpanName",
+    "ServiceName",
+    "Duration",
+    "Timestamp"
+  ],
+  "fields": {
+    "traceId": {
+      "column": "TraceId"
+    },
+    "spanId": {
+      "column": "SpanId"
+    },
+    "parentSpanId": {
+      "column": "ParentSpanId"
+    },
+    "name": {
+      "column": "SpanName"
+    },
+    "service": {
+      "column": "ServiceName"
+    },
+    "startTime": {
+      "column": "Timestamp",
+      "unit": "auto"
+    },
+    "duration": {
+      "column": "Duration",
+      "unit": "ns"
+    },
+    "kind": {
+      "column": "SpanKind"
+    },
+    "statusCode": {
+      "column": "StatusCode"
+    },
+    "statusMessage": {
+      "column": "StatusMessage"
+    },
+    "attributes": {
+      "column": "SpanAttributes"
+    },
+    "resource": {
+      "column": "ResourceAttributes"
+    },
+    "eventTimes": {
+      "column": "Events.Timestamp"
+    },
+    "eventNames": {
+      "column": "Events.Name"
+    },
+    "eventAttributes": {
+      "column": "Events.Attributes"
+    },
+    "linkTraceIds": {
+      "column": "Links.TraceId"
+    },
+    "linkSpanIds": {
+      "column": "Links.SpanId"
+    },
+    "linkAttributes": {
+      "column": "Links.Attributes"
+    }
+  },
+  "traceIdLookupTable": "{table}_trace_id_ts",
+  "addedFields": {
+    "2": [
+      "linkTraceIds",
+      "linkSpanIds",
+      "linkAttributes"
+    ]
+  }
+}
