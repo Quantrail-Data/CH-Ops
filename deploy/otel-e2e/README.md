@@ -380,6 +380,9 @@ To remove SigNoz with its data, go to its folder and run
 | ClickStack gets no data | Check that you created the ClickStack account (step 3), then run `docker compose --profile data restart otel-router`. |
 | SigNoz gets no data | Run `docker ps | grep signoz-ingester`. The router sends to the SigNoz container with this name. |
 | The plug icon in Cluster Management fails | Use the host names of step 4 exactly, not `localhost`. |
+| The plug icon says `ECONNREFUSED` for ch1 or ch2 | ClickHouse listens only on 127.0.0.1. Check that `clickhouse/config.d/network.xml` exists, then run `docker compose up -d --force-recreate ch1 ch2`. |
+| The plug icon says `REQUIRED_PASSWORD` for clickstack | The ClickStack image lets `default` log in only from its own container. Check that `clickstack/users.d/zz-allow-lab-network.xml` exists, then run `docker compose up -d --force-recreate clickstack`. |
+| SigNoz shows no metrics, but traces and logs | Wait a few minutes after the first start of the router. Then check in the SigNoz ClickHouse: `SELECT metric_name, count() FROM signoz_metrics.distributed_samples_v4 WHERE metric_name LIKE 'chops.%' GROUP BY 1`. Compare in CHOps only when this query gives rows. |
 | The shop is slow or containers stop | Docker has too little memory. Give Docker more memory, or stop SigNoz while you test only the lab cluster. |
 
 Report a problem of the lab itself (not of CHOps) with the command, the full
@@ -387,10 +390,17 @@ error message and the output of `docker compose ps`.
 
 ## 17. What was checked
 
-This lab was not started from start to end before this release. These parts
-were checked:
+A test team ran the lab from start to end. The two problems that it found in
+the lab (the listen address of ClickHouse and the ClickStack user) are fixed.
+These parts were checked:
 
 - The lab Compose file passes `docker compose config`.
+- The lab mounts `clickhouse/config.d` over the folder of the image, which hides
+  the network settings of the image. `clickhouse/config.d/network.xml` sets
+  them again, so ClickHouse listens on all addresses.
+- ClickStack lets the user `default` log in only from its own container.
+  `clickstack/users.d/zz-allow-lab-network.xml` also allows the private
+  networks of Docker, so CHOps can connect.
 - The ClickHouse servers start with `CLICKHOUSE_SKIP_USER_SETUP=1`, because
   the users come from `clickhouse/users.d`. Without it, the start script of the
   image tries to write a file for the user `default` into that read-only folder.

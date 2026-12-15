@@ -86,6 +86,8 @@ services:
     volumes:
       - clickstack-db:/data/db
       - clickstack-clickhouse:/var/lib/clickhouse
+      # Lets CHOps log in as "default" from the lab network.
+      - ./clickstack/users.d/zz-allow-lab-network.xml:/etc/clickhouse-server/users.d/zz-allow-lab-network.xml:ro
     restart: unless-stopped
 
   chops:

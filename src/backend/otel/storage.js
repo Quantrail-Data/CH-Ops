@@ -21,6 +21,24 @@ export function parseDistributedEngine(engineFull) {
   return match ? { cluster: match[1], database: match[2], table: match[3] } : null;
 }
 
+// A number setting of the SETTINGS clause of a CREATE TABLE statement, or null.
+// A table setting such as parts_to_delay_insert replaces the server default.
+export function tableSettingNumber(createTableQuery, settingName) {
+  const text = String(createTableQuery ?? "");
+  const settingsStart = text.lastIndexOf(" SETTINGS ");
+  if (settingsStart < 0) return null;
+  const match = text.slice(settingsStart).match(new RegExp(`\\b${settingName}\\s*=\\s*(\\d+)`));
+  return match ? Number(match[1]) : null;
+}
+
+// The parts limits of one table: its own settings first, then the server defaults.
+export function tablePartsLimits(createTableQuery, serverLimits) {
+  return {
+    delayInsert: tableSettingNumber(createTableQuery, "parts_to_delay_insert") ?? serverLimits?.delayInsert ?? null,
+    throwInsert: tableSettingNumber(createTableQuery, "parts_to_throw_insert") ?? serverLimits?.throwInsert ?? null,
+  };
+}
+
 // The TTL clause of a CREATE TABLE statement, and the days of data it keeps
 // when it is a simple "time + interval" rule.
 export function parseTtl(createTableQuery) {
@@ -127,7 +145,7 @@ GROUP BY hour ORDER BY hour`));
     totals,
     partitions,
     maxPartsInPartition: Number(partsPerPartition?.maxParts ?? 0),
-    partsLimits,
+    partsLimits: tablePartsLimits(target.createTableQuery, partsLimits),
     hosts,
     columns,
     merges,

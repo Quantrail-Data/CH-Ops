@@ -6,7 +6,9 @@ import {
   MAX_KEPT_LINES,
   SEVERITIES,
   histogramOption,
+  LIVE_MAX_FAILURES_IN_ROW,
   lineId,
+  liveTailErrorAction,
   mergeTailLines,
   readLogQuery,
   severityColors,
@@ -103,5 +105,29 @@ describe("histogram", () => {
     expect(option.series[0].itemStyle.color).toBe(colors.error);
     expect(option.xAxis.max).toBe(120000);
     expect(option.brush.brushType).toBe("lineX");
+  });
+});
+
+describe("live tail after a failed refresh", () => {
+  const serverError = Object.assign(new Error("Timeout exceeded"), { status: 502, data: {} });
+
+  it("tries again after one or two failures, and stops after three in a row", () => {
+    expect(LIVE_MAX_FAILURES_IN_ROW).toBe(3);
+    expect(liveTailErrorAction(serverError, 1)).toBe("retry");
+    expect(liveTailErrorAction(serverError, 2)).toBe("retry");
+    expect(liveTailErrorAction(serverError, 3)).toBe("stop");
+    expect(liveTailErrorAction(new Error("Failed to fetch"), 1)).toBe("retry");
+  });
+
+  it("ignores a refresh that came a little early", () => {
+    const early = Object.assign(new Error("too often"), { status: 429, data: { reason: "live-tail-too-often" } });
+    expect(liveTailErrorAction(early, 5)).toBe("ignore");
+  });
+
+  it("stops at once when a retry cannot help", () => {
+    const limit = Object.assign(new Error("limit"), { status: 429, data: { reason: "live-tail-limit" } });
+    const badRequest = Object.assign(new Error("bad"), { status: 400, data: {} });
+    expect(liveTailErrorAction(limit, 1)).toBe("stop");
+    expect(liveTailErrorAction(badRequest, 1)).toBe("stop");
   });
 });

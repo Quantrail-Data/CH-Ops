@@ -119,7 +119,7 @@ describe("exceptions", () => {
   });
 
   it("says that a source without span events has no exceptions", async () => {
-    await expect(analysis.listExceptions(SPAN_LOG, { range: RANGE })).rejects.toThrow("This source has no span events, so it has no exceptions.");
+    await expect(analysis.listExceptions(SPAN_LOG, { range: RANGE })).rejects.toThrow("CHOps finds exceptions in the span events, and the table of this source has no span events. For example, system.opentelemetry_span_log keeps no events.");
   });
 
   it("gives each group a trend with a value for each step", async () => {
@@ -156,6 +156,14 @@ describe("event deltas", () => {
     const sample = queries.find((query) => query.sql.includes("UNION ALL"));
     expect(sample.params.d_threshold).toBe(125000000);
     expect(sample.sql).toContain("LIMIT 20000");
+  });
+
+  it("gives no result when one group has no spans, for example a slow limit above every span", async () => {
+    const pairs = [{ d_group: "b", d_scope: "field", d_key: "service", d_value: "shipping", d_count: 368 }];
+    answer = (sql) => (sql.includes("countIf") ? [{ a: 0, b: 368 }] : sql.includes("UNION ALL") ? pairs : []);
+    const result = await analysis.readEventDeltas(EXPORTER, { range: RANGE, thresholdMs: 999999 });
+    expect(result.spans).toEqual({ a: 0, b: 368 });
+    expect(result.results).toEqual([]);
   });
 
   it("compares spans with and without an error", async () => {

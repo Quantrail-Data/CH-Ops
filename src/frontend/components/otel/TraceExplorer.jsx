@@ -147,6 +147,7 @@ export function AttributeFilters({ filters, facets, onChange }) {
           <Button variant="secondary" size="sm" onClick={add} disabled={!draft.key}>Add</Button>
         </div>
       )}
+      {attributes.length >= 5 && <span className="otel-muted otel-small">At most 5 attribute filters. Remove one to add another.</span>}
     </div>
   );
 }
@@ -240,7 +241,7 @@ function SpanLogHelp() {
   );
 }
 
-function SpansTable({ result, onOpen, isSpanLog }) {
+function SpansTable({ result, failed, onOpen, isSpanLog }) {
   const spans = result?.spans || [];
   return (
     <div className="card otel-section">
@@ -248,7 +249,9 @@ function SpansTable({ result, onOpen, isSpanLog }) {
         <span>Spans, newest first</span>
         <SqlButton sql={result?.sql} />
       </div>
-      {spans.length === 0 ? (
+      {failed ? (
+        <div className="otel-muted otel-small">CHOps could not read the spans. See the message at the top of the page.</div>
+      ) : spans.length === 0 ? (
         <>
           <div className="otel-muted otel-small">No spans match the filters in this time range.</div>
           {isSpanLog && <SpanLogHelp />}
@@ -319,9 +322,9 @@ export default function TraceExplorer({ source, isSpanLog, query, onQueryChange,
         </span>
       </div>
       <div className="otel-red-charts">
-        <ChartCard key={`requests-${themeKey}`} title="Requests" option={options?.requests} height={190} loading={!options} />
-        <ChartCard key={`errors-${themeKey}`} title="Error rate" option={options?.errors} height={190} loading={!options} />
-        <ChartCard key={`durations-${themeKey}`} title="Duration" option={options?.durations} height={190} loading={!options} />
+        <ChartCard key={`requests-${themeKey}`} title="Requests" option={options?.requests} height={190} loading={!options && !red.error} />
+        <ChartCard key={`errors-${themeKey}`} title="Error rate" option={options?.errors} height={190} loading={!options && !red.error} />
+        <ChartCard key={`durations-${themeKey}`} title="Duration" option={options?.durations} height={190} loading={!options && !red.error} />
       </div>
 
       <SignalChart
@@ -347,6 +350,7 @@ export default function TraceExplorer({ source, isSpanLog, query, onQueryChange,
       ) : (
         <SpansTable
           result={spans.data}
+          failed={Boolean(spans.error)}
           isSpanLog={isSpanLog}
           onOpen={(span) =>
             navigate(`/otel/traces/${span.traceId}?source=${source.id}&around=${encodeURIComponent(spanStartIso(span.startNs))}`, {

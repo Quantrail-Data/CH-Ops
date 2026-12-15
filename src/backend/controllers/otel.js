@@ -37,6 +37,7 @@ import { buildAlertRule } from "../otel/alertSql.js";
 import { listExceptions, readEventDeltas, readExceptionGroup } from "../otel/analysis.js";
 import { SavedViewError, createSavedView, deleteSavedView, listSavedViews, updateSavedView } from "../services/otelSavedViews.js";
 import { log } from "../services/logger.js";
+import { explainClickHouseError } from "../otel/errors.js";
 
 function requireCluster(clusterId, res) {
   if (clusterId && getClusterById(clusterId)) return true;
@@ -48,6 +49,8 @@ function requireCluster(clusterId, res) {
 function sendError(res, error) {
   const status = error.status || 502;
   if (status >= 500) log.warn(`OTel request failed: ${error.message}`);
+  const explained = status >= 500 ? explainClickHouseError(error.message) : null;
+  if (explained) return res.status(status).json({ error: explained.message, reason: explained.reason });
   res.status(status).json({ error: error.message, ...(error.reason ? { reason: error.reason } : {}) });
 }
 

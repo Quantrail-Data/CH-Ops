@@ -283,7 +283,7 @@ Use the cluster dropdown in the navbar to switch between clusters. When you swit
 
 ### Limits
 
-- Maximum 3 clusters.
+- Maximum 3 clusters. With 3 clusters, the page shows "Maximum 3 clusters" in place of the **New Cluster** button. Delete a cluster to add another.
 - Maximum 18 total nodes across all direct connection clusters. Nodes of Kubernetes clusters do not count.
 - Node names must be unique within each cluster.
 

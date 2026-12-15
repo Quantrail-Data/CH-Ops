@@ -56,6 +56,10 @@ The OTel pages are:
 | SigNoz | `signoz_index_v3`, `logs_v2`, `samples_v4` with `time_series_v4` | self-hosted SigNoz v0.59.0 and later |
 | ClickHouse | `system.opentelemetry_span_log` | all |
 
+ClickStack writes the tables of the OpenTelemetry Collector exporter, in the
+database `default`. Add it with the type **OpenTelemetry Collector exporter**,
+and choose the database `default`.
+
 Other tables also work if they have the same kind of data. You then pick the
 columns yourself. See [Review a mapping](#3-review-a-mapping).
 
@@ -88,10 +92,14 @@ add, change or delete a source. All users can use the OTel pages.
 4. Check the mapping of each table. See [Review a mapping](#3-review-a-mapping).
    If a table does not have the columns of the type, CHOps tells you which
    ones are missing.
-5. Check the name and click **Add source**.
+5. Check the name and click **Add source**. The button stays off while the name
+   is empty or no table is chosen. The dialog then says what is missing.
 
 CHOps checks the mapping again when you save. If there is a problem, it shows
 it next to the field and saves nothing.
+
+With the type **Custom**, the review shows samples only after you choose a
+column for at least one field. Until then, it lists the required fields.
 
 ### Query mode
 
@@ -143,8 +151,9 @@ minutes.
 ## 5. Traces
 
 Open it from **OTel > Traces**. Choose a source and a time range at the top
-right. The filters are in the address of the page, so you can send a link to the
-same view.
+right. When the cluster has only one source with traces, the page shows its
+name there and has no source list. The filters are in the address of the page,
+so you can send a link to the same view.
 
 ### Filters
 
@@ -154,7 +163,7 @@ same view.
 | Kind, status | For example only `server` spans, or only spans with an error. |
 | Min ms, max ms | Only spans that take at least, or at most, this time. |
 | Root spans only | Only the first span of each trace. |
-| Attribute | Only spans where an attribute has this value. Choose **Span** or **Resource** for the attributes of the span or of the service. You can add 5 attribute filters. |
+| Attribute | Only spans where an attribute has this value. Choose **Span** or **Resource** for the attributes of the span or of the service. You can add 5 attribute filters. With 5, the page says so and shows no new filter. A value can have at most 200 characters, and the field takes no more. |
 
 The list of attribute keys comes from a sample of recent spans. You can also type
 a key that is not in the list.
@@ -200,6 +209,10 @@ between the groups.
 For example, "deployment.version = v2-canary: slow 24%, fast 6.5%" says that
 the canary version is in many more slow spans than fast spans. Click **Filter**
 to add the value to the filters of the page.
+
+When one group has no spans, for example because **Slow from ms** is above the
+longest span, there is nothing to compare. The page then says that there are not
+enough spans in both groups.
 
 Choose **Spans with and without an error** to compare spans with an error and
 spans without one. Attributes with more than 100 values in the sample, for
@@ -254,8 +267,9 @@ or to change the query.
 
 ClickHouse can trace its own queries in `system.opentelemetry_span_log`. Add the
 span log as a source in OTel Sources. Then, on the **Queries** page, choose
-**Trace** in the **Open in** list of a query. CHOps finds the trace of that query
-and opens it.
+**Trace** in the **Open in** list of a query. The list is on the queries that run
+now, on the tables of the Analytics tab, and on each row of the Query Log
+search. CHOps finds the trace of that query and opens it.
 
 ClickHouse writes a query to the span log only when tracing is on for that
 query. To turn it on, set `opentelemetry_start_trace_probability` in a settings
@@ -303,7 +317,9 @@ same view.
 
 CHOps puts each line in a severity group by its OpenTelemetry severity number.
 When a line has no number, CHOps uses its severity text, for example `WARNING`
-is warn. A line with neither is unset.
+is warn. A line with neither is unset. The filter, the histogram and the badge
+of each line use this group. The text that the line stores, for example
+`Information`, is in the tooltip of the badge and in the line details.
 
 **Text search and indexes.** The OpenTelemetry Collector exporter and SigNoz
 make an index on the lower case body. CHOps uses it, so a search reads only a
@@ -349,6 +365,11 @@ Click **Live** to see new lines as they arrive. The filters still apply.
 - The live tail pauses while the browser tab is hidden. It stops after 15
   minutes without a click, a key or a scroll. Click **Live** to start it again.
 - A change of the filters stops the live tail.
+- One failed refresh does not stop the live tail, for example a refresh that
+  takes longer than the query time limit on a busy server. The live tail tries
+  again at the next interval. It stops after 3 failed refreshes in a row, and
+  says why. It stops at once when CHOps refuses the request, for example above
+  the number of live tails.
 
 Each cluster can have at most 10 live tails at a time (**Live tails at a time**
 in App Config). Above that number, CHOps refuses a new live tail and says why. A
@@ -421,7 +442,7 @@ So CHOps shows these four as sums and gauges, with no percentiles.
 ### Filters and group by
 
 - **Filter on...**: choose a key, type a value and press Enter. Only the series
-  with that value stay. You can add up to 5 filters.
+  with that value stay. You can add up to 5 filters. With 5, the page says so.
 - **Group by**: one line for each value of the key. Choose a second key to have
   one line for each pair of values.
 
@@ -471,10 +492,16 @@ group. Choose a service to see only its exceptions.
 
 Click a group to see the stack trace of its newest exception and its 20 newest
 occurrences. **Open trace** opens the trace with the span of the exception
-selected.
+selected. The group is in the address of the page. When the address names a
+group that is not in the list, for example from an old link, the page says so.
 
-A source of the ClickHouse span log has no span events, so it has no
-exceptions.
+CHOps finds exceptions only in span events with the name `exception`. Some
+programs record an error in another way, for example as an event named
+`Error`, or only as the status of the span. These errors show on the Traces
+page, but not here.
+
+A source of the ClickHouse span log has no span events, because
+`system.opentelemetry_span_log` keeps none. The page says so.
 
 ## 11. Alerts from the OTel pages
 
@@ -558,6 +585,10 @@ CHOps shows a warning when a partition has many active parts:
 | Yellow | From half of `parts_to_delay_insert` |
 | Red | From `parts_to_delay_insert`. ClickHouse now slows inserts down. |
 
+CHOps uses the `parts_to_delay_insert` of the table when the table sets it, for
+example with `ALTER TABLE ... MODIFY SETTING`. Otherwise it uses the default of
+the server.
+
 Many parts usually mean small insert batches. Check the batch size of the
 writer, and the merges on the **Merges & Mutations** page.
 
@@ -569,13 +600,16 @@ grants decide what you can do. Type the user and the password at the top of the
 dialog. CHOps keeps the password encrypted on its server for at most 2 hours,
 and forgets it when you log out or click **Disconnect**.
 
+The connection is for one cluster. When you connected on another cluster, the
+dialog says so, and you connect again for this cluster.
+
 Each change shows its SQL and the grants that it needs first. Nothing runs
 until you tick **I read the SQL. Run it.** On a Distributed table, CHOps changes
 the local table behind it, with `ON CLUSTER`, so every node gets the change.
 
 | Tab | What it does |
 | --- | --- |
-| TTL | Keeps the data for the number of days that you type. A shorter TTL deletes data at the next merges, and this cannot be undone, so you must type the table name too. CHOps changes only a TTL of the form "time + interval". |
+| TTL | Keeps the data for the number of days that you type, from 1 to 3650. The field takes only digits. For 0 or a number above 3650, the dialog says that the value is not allowed. A shorter TTL deletes data at the next merges, and this cannot be undone, so you must type the table name too. CHOps changes only a TTL of the form "time + interval". |
 | Indexes | Adds a skip index of the OpenTelemetry Collector exporter that the table does not have, for example a bloom filter on the trace id. **Build for old data** builds an index for the parts that are already there. That is a mutation, and it uses disk and CPU while it runs. Only tables of the exporter get these indexes. |
 | Codec | Changes the compression codec of one of the largest columns. The new codec applies to new parts only. |
 | Mutations | The 50 newest mutations of the table on every shard, with the parts that are still to do. |
@@ -631,6 +665,16 @@ limits on the **OTel** tab. See [App Config](admin.md#otel). A value above the
 safe value needs a confirmation, and the Storage page then shows a warning.
 
 ## 16. When something does not work
+
+**The page says that a ClickHouse server of the cluster does not answer.** A
+query on a Distributed table, or with `cluster()`, needs every shard. CHOps
+names the server that does not answer. Start it, or check the network, and
+click **Refresh**. CHOps does not need a restart. The full ClickHouse message is
+in the CHOps log.
+
+**The page says that the query ran longer than the query time limit.** Choose a
+shorter time range, or add filters. An admin can change **Query time limit** in
+App Config.
 
 **A database or table is not in the list.** Check that the CHOps user of the
 cluster can read the table and `system.columns`. If your tables have other

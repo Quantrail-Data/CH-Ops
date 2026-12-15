@@ -30,6 +30,19 @@ export const MAX_KEPT_LINES = 5000;
 export const LIVE_INTERVALS_SECONDS = [5, 10, 30, 60];
 // Live tail stops after this long without a click, a key or a scroll.
 export const LIVE_IDLE_STOP_MS = 15 * 60 * 1000;
+// The live tail stops only after this many failed refreshes in a row. One slow
+// or lost refresh does not stop it.
+export const LIVE_MAX_FAILURES_IN_ROW = 3;
+
+// What the live tail does after a failed refresh: "ignore" (a refresh that came
+// a little early), "retry" (try again at the next interval) or "stop".
+// "failuresInRow" counts this failure too.
+export function liveTailErrorAction(error, failuresInRow) {
+  if (error?.data?.reason === "live-tail-too-often") return "ignore";
+  // The request itself is wrong, or the limit of live tails is reached: a retry gives the same answer.
+  if (error?.status >= 400 && error?.status < 500) return "stop";
+  return failuresInRow >= LIVE_MAX_FAILURES_IN_ROW ? "stop" : "retry";
+}
 
 // --- Filters in the URL -----------------------------------------------------------
 

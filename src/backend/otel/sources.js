@@ -180,13 +180,14 @@ export async function previewDraftMapping(clusterId, draft) {
   const { ready, rawOnly } = splitFieldsForPreview(part, fields, columns);
   const timeBucket = baseMappingId ? findBuiltInMapping(baseMappingId)?.timeBucket : undefined;
   const from = tableReference({ queryMode: draft.queryMode, chClusterName: draft.chClusterName }, { database, table });
-  const sql = previewSql({ part, from, fields: ready, rawOnly, columns, timeBucket });
-
   const now = new Date();
   const maxMinutes = getOtelLimits().maxRangeMinutes;
   let rows = [];
   let rangeMinutes = 0;
-  for (const minutes of [Math.min(24 * 60, maxMinutes), maxMinutes]) {
+  // With no mapped field there is nothing to show, and the SQL would have no columns.
+  const hasFieldsToShow = Object.keys(ready).length > 0 || Object.keys(rawOnly).length > 0;
+  const sql = hasFieldsToShow ? previewSql({ part, from, fields: ready, rawOnly, columns, timeBucket }) : null;
+  for (const minutes of sql ? [Math.min(24 * 60, maxMinutes), maxMinutes] : []) {
     rangeMinutes = minutes;
     rows = await runOtelQuery(clusterId, sql, timeRangeParams({ from: new Date(now - minutes * 60000), to: now }));
     if (rows.length) break;

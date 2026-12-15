@@ -81,6 +81,7 @@ function TtlTab({ storage, sourceId, connected, onDone }) {
       <FormField label="Keep data for (days)">
         <Input aria-label="TTL days" inputMode="numeric" value={days} maxLength={4} onChange={(event) => setDays(event.target.value.replace(/\D/g, ""))} style={{ width: 160 }} />
       </FormField>
+      {days !== "" && !action && <Notice tone="warning">The TTL must be a number of days from 1 to 3650.</Notice>}
       <ActionStep sourceId={sourceId} part={storage.part} action={action} connected={connected} runLabel="Change TTL" onDone={onDone} />
     </>
   );

@@ -26,6 +26,7 @@ import {
   MAX_KEPT_LINES,
   SEVERITIES,
   lineId,
+  liveTailErrorAction,
   logTimeText,
   mergeTailLines,
   readLogQuery,
@@ -40,8 +41,12 @@ import "./otel.css";
 // The smallest row height. Each row is measured, because the text grows on wide screens.
 const ROW_HEIGHT = 28;
 
+// The badge shows the severity group, the same group that the filter and the
+// histogram use. The text that the line stores can differ, for example
+// "Information", so it is in the tooltip and in the line details.
 function SeverityBadge({ severity, text }) {
-  return <span className={`otel-severity otel-severity-${severity}`}>{text || severity}</span>;
+  const tooltip = text && text.toLowerCase() !== severity ? `Severity text of the line: ${text}` : undefined;
+  return <span className={`otel-severity otel-severity-${severity}`} title={tooltip}>{severity}</span>;
 }
 
 function useRequest(path, body, enabled, refreshKey) {
@@ -166,7 +171,11 @@ function LineDetails({ source, sources, line, onClose }) {
       </div>
       <div className="otel-span-facts">
         <span className="otel-muted">Time</span><span>{logTimeText(line.timeNs)}</span>
-        <span className="otel-muted">Severity</span><span><SeverityBadge severity={line.severity} text={line.severityText} /></span>
+        <span className="otel-muted">Severity</span>
+        <span>
+          <SeverityBadge severity={line.severity} text={line.severityText} />
+          {line.severityText && <span className="otel-muted otel-small"> text: {line.severityText}</span>}
+        </span>
         {line.service && <><span className="otel-muted">Service</span><span>{line.service}</span></>}
         {line.traceId && <><span className="otel-muted">Trace id</span><code>{line.traceId}</code></>}
         {line.spanId && <><span className="otel-muted">Span id</span><code>{line.spanId}</code></>}
@@ -247,6 +256,7 @@ function useLiveTail({ source, filters, enabled, intervalSeconds, linesRef, onLi
     lastActionRef.current = Date.now();
     let busy = false;
     let stopped = false;
+    let failuresInRow = 0;
     const markAction = () => {
       lastActionRef.current = Date.now();
     };
@@ -266,10 +276,17 @@ function useLiveTail({ source, filters, enabled, intervalSeconds, linesRef, onLi
           method: "POST",
           body: JSON.stringify({ sourceId: source.id, tailId, filters: JSON.parse(filtersKey), ...cursor }),
         });
+        failuresInRow = 0;
         if (!stopped) callbacksRef.current.onLines(result);
       } catch (error) {
-        // A refresh that came a little early is not a problem; the next one goes on.
-        if (!stopped && error.data?.reason !== "live-tail-too-often") callbacksRef.current.onStop(error.message);
+        if (stopped) return;
+        const action = liveTailErrorAction(error, failuresInRow + 1);
+        if (action === "ignore") return;
+        failuresInRow += 1;
+        if (action === "stop") {
+          const lastFailures = failuresInRow > 1 ? `The last ${failuresInRow} refreshes failed. ` : "";
+          callbacksRef.current.onStop(`Live tail stopped. ${lastFailures}${error.message}`);
+        }
       } finally {
         busy = false;
       }
@@ -423,7 +440,9 @@ function LogsExplorer({ source, sources, model, query, onQueryChange, refreshKey
           {liveNotice && <Notice tone={liveNotice.tone} style={{ marginBottom: 8 }}>{liveNotice.text}</Notice>}
           {!live && search.loading && !search.data && <div className="loading-spinner" />}
           {lines.length === 0 && !(search.loading && !live) ? (
-            <div className="otel-muted otel-small">{live ? "Waiting for new lines..." : "No lines match the filters in this time range."}</div>
+            <div className="otel-muted otel-small">
+              {live ? "Waiting for new lines..." : search.error ? "CHOps could not read the lines. See the message at the top of the page." : "No lines match the filters in this time range."}
+            </div>
           ) : (
             <LineList lines={lines} selectedId={selected ? lineId(selected) : null} onSelect={setSelected} />
           )}

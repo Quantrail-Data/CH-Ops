@@ -191,6 +191,7 @@ function ChartControls({ metric, query, keys, onChange }) {
             )}
           </div>
         )}
+        {query.filters.length >= 5 && <span className="otel-muted otel-small">At most 5 filters. Remove one to add another.</span>}
       </div>
     </div>
   );
@@ -266,7 +267,7 @@ function MetricsExplorer({ source, query, onQueryChange, refreshKey, themeKey, c
               {result && !result.lines.length ? (
                 <div className="otel-muted otel-small">No data matches the filters in this time range.</div>
               ) : (
-                <ChartCard key={`metric-${themeKey}`} option={option} height={380} loading={!option} />
+                <ChartCard key={`metric-${themeKey}`} option={option} height={380} loading={!option && !chart.error} />
               )}
               {result?.moreLines && (
                 <div className="otel-muted otel-small">The chart shows the {result.maxLines} groups with the highest values. Add a filter to see others.</div>

@@ -160,6 +160,11 @@ function ExceptionsExplorer({ source, query, onQueryChange, refreshKey }) {
           </div>
           {list.data?.truncated && <div className="otel-muted otel-small">The list shows the 200 groups with the most exceptions.</div>}
           {list.data && !list.data.groups.length && <div className="otel-muted otel-small">No exceptions in this time range.</div>}
+          {list.data && query.group && !selected && (
+            <Notice tone="warning" style={{ marginBottom: 8 }}>
+              The address names an exception group that is not in this list. The id is wrong, or the group has no exceptions in this time range. Choose a group from the list.
+            </Notice>
+          )}
           {groups.length > 0 && (
             <div className="otel-table-scroll otel-table-tall">
               <table className="data-table otel-compact-table otel-exceptions-table">

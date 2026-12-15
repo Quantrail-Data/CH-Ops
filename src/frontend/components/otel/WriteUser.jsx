@@ -58,8 +58,14 @@ export default function WriteUser({ clusterId, onChange }) {
       </div>
     );
   }
+  const connectedElsewhere = status.connected && status.clusterId !== clusterId;
   return (
     <form className="otel-write-user" onSubmit={connect}>
+      {connectedElsewhere && (
+        <Notice tone="info" style={{ width: "100%" }}>
+          You are connected as <b>{status.chUser}</b> to another cluster. Connect again for this cluster.
+        </Notice>
+      )}
       <Icon className="ti ti-plug" />
       <span>Changes run as your own ClickHouse user, so its grants decide what you can do.</span>
       <Input aria-label="ClickHouse user" placeholder="ClickHouse user" autoComplete="username" value={user} onChange={(event) => setUser(event.target.value)} style={{ width: 170 }} />

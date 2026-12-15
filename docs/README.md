@@ -16,6 +16,7 @@ CHOps connects to your ClickHouse&reg; cluster through the HTTP interface and gi
 - Schema tools: a schema visualizer, a guided table designer (Schema Studio), data-skipping indexes, and projections
 - Qurioz, an assistant that turns natural language into SQL
 - Log viewers for crash, error, text, and session logs, with datetime filters
+- OTel pages for the OpenTelemetry traces, logs and metrics in your ClickHouse&reg; tables: traces with a waterfall, logs with live tail, metrics, exceptions, a service map, table storage and table setup
 - Monitoring dashboards for queries, CPU, memory, disk, network, and more, with playback and a memory-allocator view
 - SQL-based alerts with cron schedules, a separate state for each node, and notifications by email, Slack, Google Chat, Microsoft Teams, or PagerDuty
 - Role-based access-control management with visual grant trees

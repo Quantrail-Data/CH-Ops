@@ -58,6 +58,11 @@ export default function OtelToolbar({ sources, sourceId, onSourceChange, range, 
           {sources.map((source) => <option key={source.id} value={String(source.id)}>{source.name}</option>)}
         </Select>
       )}
+      {sources.length === 1 && (
+        <span className="otel-muted otel-small" title="The only OTel source of this cluster for this page">
+          Source: <b>{sources[0].name}</b>
+        </span>
+      )}
       <Select aria-label="Time range" value={choice} onChange={(event) => chooseRange(event.target.value)} style={{ width: 170 }}>
         {!defaultPreset && !range?.preset && !custom && <option value="">Last {defaultMinutes} minutes</option>}
         {presets.map((preset) => <option key={preset.id} value={preset.id}>{preset.label}</option>)}

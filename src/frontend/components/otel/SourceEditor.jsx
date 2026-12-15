@@ -303,7 +303,9 @@ export default function SourceEditor({ clusterId, model, source, otherSources = 
       </div>
 
       <div className="otel-editor-footer">
-        <span className="otel-muted otel-small">CHOps checks every mapping against the table again when you save.</span>
+        <span className="otel-muted otel-small">
+          {!name.trim() ? "Give the source a name." : drafts.length === 0 ? "Add at least one table." : "CHOps checks every mapping against the table again when you save."}
+        </span>
         <Button variant="secondary" size="sm" onClick={onClose} disabled={saving}>Cancel</Button>
         <Button variant="primary" size="sm" onClick={save} disabled={saving || drafts.length === 0 || !name.trim()}>
           {saving ? "Saving..." : source ? "Save" : "Add source"}

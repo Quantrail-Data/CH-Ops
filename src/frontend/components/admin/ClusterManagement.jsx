@@ -557,6 +557,11 @@ function startEditK8s(cluster) {
                   <Icon className="ti ti-plus"></Icon> New Cluster
                 </Button>
               )}
+          {clusters.length >= MAX_CLUSTERS && !showForm && !showK8sWizard && (
+            <span className="text-secondary" style={{ alignSelf: "center", fontSize: "0.8125rem" }}>
+              Maximum {MAX_CLUSTERS} clusters. Delete a cluster to add another.
+            </span>
+          )}
           {k8sEnabled && tab === "k8s" && showK8sWizard && (
             <Button
               variant="secondary" size="sm"

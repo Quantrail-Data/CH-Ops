@@ -194,6 +194,16 @@ describe("detect and preview", () => {
     expect(queries.find((query) => query.sql.includes("LIMIT 3")).sql).toContain("FROM cluster('main', 'otel', 'otel_traces')");
   });
 
+  it("sends no sample query when no field is mapped yet, and names the missing fields", async () => {
+    queries.length = 0;
+    const mapping = { part: "traces", database: "otel", table: "otel_traces", fields: {} };
+    const response = await call(controller.postPreview, { body: { clusterId: CLUSTER.id, queryMode: "direct", mapping } });
+    expect(response.status).toBe(200);
+    expect(response.body.fields).toEqual([]);
+    expect(response.body.problems.length).toBeGreaterThan(0);
+    expect(queries.some((query) => query.sql.includes("LIMIT 3"))).toBe(false);
+  });
+
   it("says when the table does not exist", async () => {
     const mapping = { ...exporterTraceMapping(), table: "missing" };
     const response = await call(controller.postPreview, { body: { clusterId: CLUSTER.id, mapping } });

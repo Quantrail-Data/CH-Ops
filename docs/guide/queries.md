@@ -16,7 +16,7 @@ Use the filter row to narrow the list:
 
 Below the filters, five cards show the totals for the listed queries: **Running**, **Users**, **Memory**, **Longest**, and **Read**. Click **Workload breakdown** to show charts of memory and read volume per user, queries per user and kind, the longest running queries, and concurrency over the last 60 samples. The cards and charts follow the current filter.
 
-The table shows the query ID, user, kind, elapsed time, progress, memory, peak memory, rows and bytes read and written, threads, and the query text. Click a column header to sort. Click a row to open the **Query detail** window, which shows the query text, progress and resources, identity, client, distributed, ProfileEvents, and settings information. Use **Open in...** to open the query in the Query Profiler, Processors Profile, or Query Metrics.
+The table shows the query ID, user, kind, elapsed time, progress, memory, peak memory, rows and bytes read and written, threads, and the query text. Click a column header to sort. Click a row to open the **Query detail** window, which shows the query text, progress and resources, identity, client, distributed, ProfileEvents, and settings information. Use **Open in...** to open the query in the Query Profiler, Processors Profile, Query Metrics, or its [trace](otel.md#6-the-trace-of-a-clickhouse-query).
 
 A query that finishes between two refreshes can still show in the list until the next refresh. This is normal.
 
@@ -66,3 +66,5 @@ From there, you narrow the results with as many filters as you need:
 - **Custom SQL Filters** adds your own conditions to the WHERE clause, joined with **AND** or **OR**.
 
 Choose the order with **Sort By** (**Event Time**, **Duration**, **Read Rows**, **Read Bytes**, **Written Rows**, **Written Bytes**, **Result Rows**, **Result Bytes**, or **Memory**) and **Direction** (**Desc** or **Asc**). Then click **Search**. The result shows at most 500 queries, and because CHOps always uses the date and time index, the search runs efficiently. Click **Collapse Filters** or **Expand Filters** to hide or show the filters.
+
+Each row of the result has **Open in...**. It opens the query in the Query Profiler, Processors Profile, Query Metrics, or its [trace](otel.md#6-the-trace-of-a-clickhouse-query). So you can go from a query that ran in the past to its details.

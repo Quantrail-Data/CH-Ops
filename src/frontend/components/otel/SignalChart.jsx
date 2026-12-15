@@ -113,7 +113,7 @@ export default function SignalChart({ endpoint, signal, sourceId, range, filters
       {result && !result.lines.length ? (
         <div className="otel-muted otel-small">No {what} match the filters in this time range.</div>
       ) : (
-        <ChartCard key={`signal-${themeKey}`} option={option} height={300} loading={!option} />
+        <ChartCard key={`signal-${themeKey}`} option={option} height={300} loading={!option && !state.error} />
       )}
       {result?.moreLines && <div className="otel-muted otel-small">The chart shows the {result.maxLines} groups with the most {what}. Add a filter to see others.</div>}
       {adding && result && (

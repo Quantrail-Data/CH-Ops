@@ -111,7 +111,8 @@ export async function apiFetch(path, options = {}, type = false) {
 
   if (res.status === 429) {
     const d = await res.json().catch(() => ({}));
-    throw new Error(d.error || "Rate limited. Wait and retry.");
+    // The status and the body go with the error, so a page can read "reason".
+    throw requestError(d.error || "Rate limited. Wait and retry.", res.status, d);
   }
   if (res?.status === 400) {
     const d = await res.json().catch(() => ({}));

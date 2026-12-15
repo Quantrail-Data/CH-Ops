@@ -46,6 +46,7 @@ Most backend tests live in `tests/backend/`. The suite grows over time, so treat
 | AI providers and Qurioz | `aiService-gemini.test.js`, `aiService-claude.test.js`, `aiService-mistral.test.js`, `aiService-ollama.test.js`, `aiService-constructor.test.js`, `aiRouteHelpers.test.js`, `SQLGenerationService.test.js`, `tokenEstimator.test.js`, `apiKeys-ollama-route.test.js` |
 | Exports | `exportFormats.test.js`, `exportStream.test.js`, `exportCompress.test.js`, `exportjobs.test.js`, `sqlExport.test.js` |
 | Kubernetes | `k8sClient.test.js`, `k8sErrors.test.js`, `akocProvider.test.js`, `ockoProvider.test.js`, `k8s-health.test.js`, `k8s-health-alerts.test.js`, `k8s-zone-risks.test.js`, `disk-forecast.test.js` |
+| OTel pages | `otelSources.test.js`, `otelDetect.test.js`, `otelTraces.test.js`, `otelLogs.test.js`, `otelMetrics.test.js`, `otelMetricTypes.test.js`, `otelAnalysis.test.js`, `otelStorage.test.js`, `otelWrite.test.js`, `otelAlertSql.test.js`, `otelSignalCharts.test.js`, `otelSavedViews.test.js`, `otelExpressions.test.js`, `otelErrors.test.js` |
 | SQL parameters and misc | `sqlParams.test.js`, `storage-profile-test-sql.test.js` |
 | Cross-cutting integration and errors | `integration.test.js`, `error-handler.test.js` |
 
@@ -72,6 +73,7 @@ The frontend tests live in `tests/frontend/`. Vitest runs every `*.test.js` and 
 | Administration, users, and auth UX | `admin.test.js`, `user-management.test.jsx`, `api-management.test.jsx`, `app-data-backup.test.jsx`, `force-password-change.test.js`, `idle-timeout.test.js`, `login-carousel.test.js` |
 | Navigation, layout, and search | `sidebar-routing.test.js`, `navbar.test.js`, `global-search.test.js`, `session-log.test.js`, `tooltipHost.test.jsx` |
 | Monitoring, overview, and logs | `playback.test.js`, `heatmaps-logs.test.js`, `overview-charts.test.js`, `overview-live.test.jsx`, `overview-page.test.jsx`, `podLogs.test.js` |
+| OTel pages | `otelLogHelpers.test.js`, `otelTraceHelpers.test.js`, `otelMetricHelpers.test.js`, `otelMapping.test.js`, `otelServiceMap.test.js`, `otelStorageCharts.test.js`, `otelTraceTools.test.js`, `otelCreateAlert.test.jsx`, `otelWritePlan.test.jsx` |
 | Indexes and chart/tree utilities | `indexes.test.js`, `treeChart.test.js` |
 | Backups | `backups.test.js` |
 | Export and share | `export-wizard.test.jsx`, `ExportWizard-resume.test.jsx`, `BookmarkExport.test.jsx`, `ShareDialog.test.jsx`, `shareLink.test.js` |
@@ -126,3 +128,7 @@ Because many frontend tests read source as strings rather than running it, front
 The `Run Unit Tests` GitHub Actions workflow runs on pull requests and on pushes to `main` and `testing`. It sets up Bun 1.4.4, installs dependencies (`bun install --frozen-lockfile`), checks for sensitive data in console logging (`bun run check:sensitive-logging`), runs the full suite with coverage (`bun run test:coverage`), and runs the linter (`bun run lint`). The full suite includes every frontend test file. A lint error fails the build, but a lint warning does not. It also generates a coverage summary with `scripts/coverage-report.mjs` and uploads it as an artifact. A separate `Post Coverage Comment` workflow then posts that summary as a PR comment.
 
 A separate `Verify Binary Build` job compiles the standalone binary as a build-only check with `bun run build:standalone:linux`, and smoke-tests the result. This confirms the binary still compiles and starts.
+
+## The OTel test lab
+
+The unit tests use a fake ClickHouse&reg;. To test the OTel pages with real data, use the lab in `deploy/otel-e2e`. It runs a two-shard ClickHouse&reg; cluster with Keeper, SigNoz, ClickStack, CHOps and the OpenTelemetry Demo, and sends the same data to all three backends. See `deploy/otel-e2e/README.md`.

@@ -585,6 +585,15 @@
   cursor: pointer;
 }
 
+/* The badge never grows into the service column. */
+.otel-log-row .otel-severity {
+  justify-self: start;
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
 .otel-log-row:hover,
 .otel-log-row.is-selected {
   background: var(--bg-hover, rgba(127, 127, 127, 0.08));

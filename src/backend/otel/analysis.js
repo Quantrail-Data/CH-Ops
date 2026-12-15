@@ -64,7 +64,7 @@ export function messagePattern(message) {
 // One row for each exception event, with e_time, e_type, e_message, e_stack.
 function exceptionRowsSql(context, where) {
   if (!context.has("eventNames")) {
-    throw new OtelRequestError("This source has no span events, so it has no exceptions.", 400);
+    throw new OtelRequestError("CHOps finds exceptions in the span events, and the table of this source has no span events. For example, system.opentelemetry_span_log keeps no events.", 400);
   }
   const names = context.expr("eventNames");
   const common = `${context.expr("service")} AS e_service, ${context.expr("traceId")} AS e_trace_id, ${context.expr("spanId")} AS e_span_id`;
@@ -285,10 +285,15 @@ GROUP BY d_group, d_scope, d_key, d_value`;
   const sizesSql = `SELECT countIf(${condition}) AS a, countIf(NOT (${condition})) AS b FROM ${context.from} WHERE ${filter.where}`;
   const [rows, [sizeRow]] = await Promise.all([runOtelQuery(source.clusterId, sql, params), runOtelQuery(source.clusterId, sizesSql, params)]);
   const sampled = { a: Math.min(Number(sizeRow?.a) || 0, DELTA_SAMPLE), b: Math.min(Number(sizeRow?.b) || 0, DELTA_SAMPLE) };
-  const results = scoreDeltas(
-    rows.map((row) => ({ group: row.d_group, scope: row.d_scope, key: row.d_key, value: row.d_value, count: row.d_count })),
-    sampled,
-  );
+  // A comparison needs spans in both groups. With one group empty, every value
+  // would look like a difference, so there is no result.
+  const bothGroupsHaveSpans = sampled.a > 0 && sampled.b > 0;
+  const results = bothGroupsHaveSpans
+    ? scoreDeltas(
+      rows.map((row) => ({ group: row.d_group, scope: row.d_scope, key: row.d_key, value: row.d_value, count: row.d_count })),
+      sampled,
+    )
+    : [];
   return {
     mode,
     thresholdMs: threshold,

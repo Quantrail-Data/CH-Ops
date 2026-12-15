@@ -55,7 +55,7 @@ mock.module("../../src/backend/otel/clickhouse.js", () => ({
   tableReference: (source, mapping) => `${mapping.database}.${mapping.table}`,
 }));
 
-const { parseDistributedEngine, parseTtl, readSourceStorage } = await import("../../src/backend/otel/storage.js");
+const { parseDistributedEngine, parseTtl, readSourceStorage, tablePartsLimits, tableSettingNumber } = await import("../../src/backend/otel/storage.js");
 
 const SOURCE = {
   clusterId: "cluster_1",
@@ -108,6 +108,22 @@ describe("parseTtl", () => {
 
   it("gives null without a TTL", () => {
     expect(parseTtl("CREATE TABLE t (a UInt8) ENGINE = MergeTree ORDER BY a")).toBeNull();
+  });
+});
+
+describe("tablePartsLimits", () => {
+  const CREATE = "CREATE TABLE otel.otel_logs_local (`Timestamp` DateTime64(9)) ENGINE = ReplicatedMergeTree ORDER BY Timestamp SETTINGS index_granularity = 8192, ttl_only_drop_parts = 1, parts_to_delay_insert = 100";
+
+  it("takes parts_to_delay_insert from the table settings", () => {
+    expect(tableSettingNumber(CREATE, "parts_to_delay_insert")).toBe(100);
+    expect(tablePartsLimits(CREATE, { delayInsert: 1000, throwInsert: 3000 })).toEqual({ delayInsert: 100, throwInsert: 3000 });
+  });
+
+  it("uses the server defaults when the table does not set them", () => {
+    const plain = "CREATE TABLE t (a UInt8) ENGINE = MergeTree ORDER BY a SETTINGS index_granularity = 8192";
+    expect(tableSettingNumber(plain, "parts_to_delay_insert")).toBeNull();
+    expect(tablePartsLimits(plain, { delayInsert: 1000, throwInsert: 3000 })).toEqual({ delayInsert: 1000, throwInsert: 3000 });
+    expect(tablePartsLimits("", null)).toEqual({ delayInsert: null, throwInsert: null });
   });
 });
 
