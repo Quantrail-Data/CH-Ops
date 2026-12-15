@@ -181,7 +181,10 @@ const {
 function mockReqRes(body = {}, params = {}) {
   const req = {
     body,
-    params,
+    params: {
+      ...(body.id !== undefined ? { id: String(body.id) } : {}),
+      ...params,
+    },
     user: {
       username: "u1",
       role: "admin",
