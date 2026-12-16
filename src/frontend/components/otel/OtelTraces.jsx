@@ -16,8 +16,14 @@ import "./otel.css";
 
 export const SPAN_LOG_MAPPING = "clickhouse-span-log";
 
+// Same rule as isSpanLogSource in src/backend/otel/model.js.
 export function isSpanLogSource(source) {
-  return source?.mappings.some((mapping) => mapping.part === "traces" && mapping.baseMappingId === SPAN_LOG_MAPPING);
+  return (source?.mappings || []).some(
+    (mapping) =>
+      mapping.part === "traces" &&
+      (mapping.baseMappingId === SPAN_LOG_MAPPING ||
+        (mapping.database === "system" && mapping.table === "opentelemetry_span_log")),
+  );
 }
 
 export function NoSourceYet({ isAdmin, what }) {

@@ -153,3 +153,14 @@ export const TIME_UNITS = ["auto", "ns", "us", "ms", "s"];
 export function isKnownPart(part) {
   return Object.hasOwn(PARTS, part);
 }
+
+// A traces source on the ClickHouse span log: made from the built-in mapping,
+// or a custom mapping on the table system.opentelemetry_span_log.
+export function isSpanLogSource(source) {
+  return (source?.mappings || []).some(
+    (mapping) =>
+      mapping.part === "traces" &&
+      (mapping.baseMappingId === "clickhouse-span-log" ||
+        (mapping.database === "system" && mapping.table === "opentelemetry_span_log")),
+  );
+}

@@ -310,6 +310,11 @@ CHOps. Then go to **Control panel > OTel Sources** and click **Add source**.
 | lab | OpenTelemetry Collector exporter | `otel` | The tables without `_local` in the name | Read the table directly | `lab exporter` |
 | signoz | SigNoz | CHOps fills them in | CHOps fills them in | Read the table directly | `signoz` |
 | clickstack | OpenTelemetry Collector exporter | `default` | `otel_traces`, `otel_logs` and the `otel_metrics_` tables | Read the table directly | `clickstack` |
+| lab | ClickHouse span log | `system` | `opentelemetry_span_log` | Read each shard with cluster(), cluster `otel_cluster` | `lab span log` |
+
+Each ClickHouse server keeps its own `system.opentelemetry_span_log`. With
+cluster(), CHOps reads it on both servers, so the trace of a query shows the
+steps of ch1 and ch2.
 
 For each table, CHOps must show no missing columns. Then click **Add source**.
 

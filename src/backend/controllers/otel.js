@@ -5,7 +5,7 @@
 // admins can detect tables, preview mappings, and add, change or delete
 // sources.
 
-import { PARTS, TIME_UNITS } from "../otel/model.js";
+import { PARTS, TIME_UNITS, isSpanLogSource } from "../otel/model.js";
 import { BUILT_IN_MAPPINGS } from "../otel/mappings/index.js";
 import { getOtelLimits } from "../otel/limits.js";
 import {
@@ -255,9 +255,7 @@ export function postServiceMap(req, res) {
 // The trace of one ClickHouse query, from the span log sources of the cluster.
 export async function getQueryTrace(req, res) {
   const { clusterId, queryId } = req.query;
-  const spanLogs = listOtelSources(String(clusterId || "")).filter((source) =>
-    source.mappings.some((mapping) => mapping.part === "traces" && mapping.baseMappingId === "clickhouse-span-log"),
-  );
+  const spanLogs = listOtelSources(String(clusterId || "")).filter(isSpanLogSource);
   if (!spanLogs.length) {
     return res.status(404).json({ error: "This cluster has no ClickHouse span log source. An admin can add one in OTel Sources.", reason: "no-source" });
   }

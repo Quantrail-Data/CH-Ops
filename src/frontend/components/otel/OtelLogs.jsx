@@ -26,6 +26,7 @@ import {
   MAX_KEPT_LINES,
   SEVERITIES,
   lineId,
+  rowKeys,
   liveTailErrorAction,
   logTimeText,
   mergeTailLines,
@@ -209,7 +210,15 @@ function LineDetails({ source, sources, line, onClose }) {
 
 function LineList({ lines, selectedId, onSelect }) {
   const scrollRef = useRef(null);
-  const virtualizer = useVirtualizer({ count: lines.length, getScrollElement: () => scrollRef.current, estimateSize: () => ROW_HEIGHT, overscan: 20 });
+  const keys = useMemo(() => rowKeys(lines), [lines]);
+  // getItemKey keeps the measured size with its line when the live tail adds lines on top.
+  const virtualizer = useVirtualizer({
+    count: lines.length,
+    getScrollElement: () => scrollRef.current,
+    estimateSize: () => ROW_HEIGHT,
+    getItemKey: (index) => keys[index],
+    overscan: 20,
+  });
   return (
     <div ref={scrollRef} className="otel-log-list" role="list">
       <div style={{ height: virtualizer.getTotalSize(), position: "relative" }}>
@@ -218,7 +227,7 @@ function LineList({ lines, selectedId, onSelect }) {
           const id = lineId(line);
           return (
             <div
-              key={id}
+              key={item.key}
               role="listitem"
               className={`otel-log-row ${id === selectedId ? "is-selected" : ""}`}
               ref={virtualizer.measureElement}

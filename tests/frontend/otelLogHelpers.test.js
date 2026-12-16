@@ -11,6 +11,7 @@ import {
   liveTailErrorAction,
   mergeTailLines,
   readLogQuery,
+  rowKeys,
   severityColors,
   tailCursor,
   traceSourceFor,
@@ -59,7 +60,13 @@ describe("live tail lines", () => {
   it("puts new lines on top and does not add a line twice", () => {
     const lines = [line("20", "a"), line("10", "b")];
     const merged = mergeTailLines(lines, [line("30", "c"), line("20", "a")]);
-    expect(merged.map(lineId)).toEqual(["30:c", "20:a", "10:b"]);
+    expect(merged.map(lineId)).toEqual(["30::c", "20::a", "10::b"]);
+  });
+
+  it("keeps a line of another service with the same time and text", () => {
+    const lines = [line("20", "a", { service: "kafka" })];
+    const merged = mergeTailLines(lines, [line("20", "a", { service: "cart" })]);
+    expect(merged.map(lineId)).toEqual(["20:cart:a", "20:kafka:a"]);
   });
 
   it("keeps at most the newest lines", () => {
@@ -129,5 +136,17 @@ describe("live tail after a failed refresh", () => {
     const badRequest = Object.assign(new Error("bad"), { status: 400, data: {} });
     expect(liveTailErrorAction(limit, 1)).toBe("stop");
     expect(liveTailErrorAction(badRequest, 1)).toBe("stop");
+  });
+});
+
+describe("row keys", () => {
+  it("gives each row a different key, also for the same line twice", () => {
+    const lines = [line("20", "a", { service: "kafka" }), line("20", "a", { service: "kafka" }), line("10", "b"), line("20", "a", { service: "kafka" })];
+    expect(rowKeys(lines)).toEqual(["20:kafka:a", "20:kafka:a#2", "10::b", "20:kafka:a#3"]);
+  });
+
+  it("keeps the plain id when every line is different", () => {
+    const lines = [line("20", "a"), line("10", "b")];
+    expect(rowKeys(lines)).toEqual(lines.map(lineId));
   });
 });

@@ -97,8 +97,22 @@ export function writeLogQuery({ sourceId, range = {}, filters = {}, chart }) {
 
 // --- Lines ------------------------------------------------------------------------
 
+// "key" is a hash of the text, so two services can log the same text at the
+// same time. The service is part of the id for that reason.
 export function lineId(line) {
-  return `${line.timeNs}:${line.key}`;
+  return `${line.timeNs}:${line.service ?? ""}:${line.key}`;
+}
+
+// A React key for each line of the list. A table can hold the same line more
+// than once, so a repeated id gets a number: "id", "id#2", "id#3".
+export function rowKeys(lines) {
+  const timesSeen = new Map();
+  return lines.map((line) => {
+    const id = lineId(line);
+    const count = (timesSeen.get(id) || 0) + 1;
+    timesSeen.set(id, count);
+    return count === 1 ? id : `${id}#${count}`;
+  });
 }
 
 // Puts the new lines of a live tail on top of the list, newest first. A line

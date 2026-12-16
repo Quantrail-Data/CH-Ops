@@ -271,6 +271,12 @@ span log as a source in OTel Sources. Then, on the **Queries** page, choose
 now, on the tables of the Analytics tab, and on each row of the Query Log
 search. CHOps finds the trace of that query and opens it.
 
+CHOps uses a source made from the ClickHouse span log type, or a custom source
+on `system.opentelemetry_span_log`. Each server keeps its own span log. On a
+cluster with more than one server, choose **Read each shard with cluster()** for
+the source, so that CHOps finds the query on every server. With **Read the table
+directly**, CHOps reads only the first server of the cluster.
+
 ClickHouse writes a query to the span log only when tracing is on for that
 query. To turn it on, set `opentelemetry_start_trace_probability` in a settings
 profile, for example `0.01` for one query in 100. You can also send a
