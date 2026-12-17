@@ -205,3 +205,13 @@ export function neighbours(edges, service) {
     called: edges.filter((edge) => edge.source === service).sort((a, b) => b.calls - a.calls),
   };
 }
+
+// Below this zoom the text in a node is too small to read. On a large map the
+// nodes then show as plain boxes, which makes panning much faster. A smaller
+// map keeps its text at every zoom, so a user who zooms out still sees names.
+export const TEXT_MIN_ZOOM = 0.45;
+export const PLAIN_BOXES_MIN_NODES = 100;
+
+export function showsPlainBoxes(nodeCount, zoom) {
+  return nodeCount >= PLAIN_BOXES_MIN_NODES && zoom < TEXT_MIN_ZOOM;
+}

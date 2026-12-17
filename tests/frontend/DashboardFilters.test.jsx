@@ -204,3 +204,52 @@ describe("type conflicts replace the bar", () => {
     expect(screen.queryByText("Apply")).toBeNull();
   });
 });
+
+describe("DashboardFilters with every filter hidden", () => {
+  const ALL_HIDDEN = { region: { hidden: true }, env: { hidden: true } };
+  const renderBar = (canEdit, onOpenSettings = () => {}) =>
+    render(
+      <DashboardFilters
+        filters={FILTERS}
+        settings={ALL_HIDDEN}
+        draft={{}}
+        applied={{}}
+        onChange={() => {}}
+        onApply={() => {}}
+        onReset={() => {}}
+        canEdit={canEdit}
+        onOpenSettings={onOpenSettings}
+      />,
+    );
+
+  it("keeps Filter settings for an editor, so a hidden filter can be shown again", () => {
+    const onOpenSettings = vi.fn();
+    renderBar(true, onOpenSettings);
+    expect(screen.getByText("2 hidden")).toBeTruthy();
+    fireEvent.click(screen.getByText("Filter settings").closest("button"));
+    expect(onOpenSettings).toHaveBeenCalledTimes(1);
+    expect(screen.queryByText("Apply")).toBeNull();
+  });
+
+  it("shows nothing to a user who cannot edit the dashboard", () => {
+    const { container } = renderBar(false);
+    expect(container.innerHTML).toBe("");
+  });
+
+  it("counts the hidden filters next to the visible ones", () => {
+    render(
+      <DashboardFilters
+        filters={FILTERS}
+        settings={{ env: { hidden: true } }}
+        draft={{}}
+        applied={{}}
+        onChange={() => {}}
+        onApply={() => {}}
+        onReset={() => {}}
+        canEdit
+        onOpenSettings={() => {}}
+      />,
+    );
+    expect(screen.getByText(/1 hidden/)).toBeTruthy();
+  });
+});

@@ -324,6 +324,24 @@
 }
 
 .otel-span-details,
+/* The full screen button holds a font icon, not an SVG like the other controls. */
+.otel-map-canvas .react-flow__controls-button .ti {
+  font-size: 14px;
+  line-height: 1;
+}
+
+/* Full screen: the map body fills the screen, and the map takes its height. */
+.otel-map-body:fullscreen {
+  padding: 12px;
+  background: var(--bg-page, var(--bg-surface));
+}
+.otel-map-body:fullscreen .otel-map-canvas {
+  height: calc(100vh - 24px);
+}
+.otel-map-body:fullscreen .otel-map-panel {
+  max-height: calc(100vh - 24px);
+}
+
 .otel-map-panel {
   padding: 12px 16px;
   min-width: 0;
@@ -1024,4 +1042,15 @@
   position: absolute;
   top: 6px;
   right: 6px;
+}
+
+/* The name of the active saved view on the Views button. A long name is cut. */
+.otel-view-button-name {
+  display: inline-block;
+  max-width: 180px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  vertical-align: bottom;
+  font-weight: 600;
 }

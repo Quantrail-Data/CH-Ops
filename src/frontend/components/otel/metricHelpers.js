@@ -271,6 +271,17 @@ export function dashboardChart({ result, name, dashboardId, minutes, position })
   };
 }
 
+export const TIME_WINDOW_LABEL = "Time window (minutes)";
+
+// The filter settings of a dashboard with a clear label on the "minutes"
+// filter of a metric chart. null when nothing needs to change: the dashboard
+// already has a label for it, which may be the user's own.
+export function filtersWithTimeWindowLabel(filters) {
+  const current = filters && typeof filters === "object" ? filters : {};
+  if (current.minutes?.label) return null;
+  return { ...current, minutes: { ...current.minutes, label: TIME_WINDOW_LABEL } };
+}
+
 // The first free place on the grid of a dashboard.
 export function freeGridPosition(charts, columns = 2) {
   const used = new Set(charts.map((chart) => `${chart.gridRow}-${chart.gridCol}`));

@@ -263,9 +263,9 @@ Changing a filter re-runs the charts whose SQL names that parameter, and no othe
 
 A dashboard with several charts can end up with more filters than are useful. Click **Filter settings** on the filter bar to control the bar without touching any chart. Editors, admins, and super admins see this button. The dialog has the columns **Parameter**, **Label**, **Order**, **Default**, and **Hidden**.
 
-**Reorder** them, so the ones people change most sit first.
+**Reorder** them, so the ones people change most sit first. A lower number comes first, and a filter with no order goes last.
 
-**Hide** one, which keeps its value working but removes the control. This is useful when a parameter has a sensible default that nobody should change.
+**Hide** one, which keeps its value working but removes the control. This is useful when a parameter has a sensible default that nobody should change. When every filter is hidden, the bar shows only **Chart filters**, the number of hidden filters and **Filter settings**, so you can show a filter again. Users who cannot edit the dashboard see no bar then.
 
 **Relabel** one. You can show a parameter named `dt_gte` as "From date" without renaming it in the SQL.
 

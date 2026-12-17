@@ -5,7 +5,9 @@ import { describe, expect, it } from "vitest";
 import {
   aggregationLabel,
   aggregationsFor,
+  TIME_WINDOW_LABEL,
   dashboardChart,
+  filtersWithTimeWindowLabel,
   formatMetricValue,
   freeGridPosition,
   keyLabel,
@@ -143,5 +145,20 @@ describe("add to dashboard", () => {
     });
     expect(chart).toMatchObject({ chartType: "line", chartSubtype: "multi_line", gridRow: 1, sqlQuery: "SELECT 1" });
     expect(chart.config).toMatchObject({ time: "time", series: "series", value: "value", paramDefaults: { minutes: "360" } });
+  });
+});
+
+describe("filtersWithTimeWindowLabel", () => {
+  it("gives the minutes filter a clear label and keeps the other settings", () => {
+    const result = filtersWithTimeWindowLabel({ region: { order: 1 }, minutes: { order: 2 } });
+    expect(result).toEqual({ region: { order: 1 }, minutes: { order: 2, label: TIME_WINDOW_LABEL } });
+  });
+
+  it("works on a dashboard with no filter settings", () => {
+    expect(filtersWithTimeWindowLabel(null)).toEqual({ minutes: { label: TIME_WINDOW_LABEL } });
+  });
+
+  it("keeps a label that is already there", () => {
+    expect(filtersWithTimeWindowLabel({ minutes: { label: "Window" } })).toBeNull();
   });
 });

@@ -294,12 +294,17 @@ the parent of a span of B. A thicker line has more calls. A red line or box has
 Click a service to see which services call it and which services it calls.
 **Show its spans** opens Traces with a filter on that service.
 
+The buttons at the bottom left zoom in, zoom out and fit the map to the screen.
+The last button shows the map in full screen, with the side panel of a selected
+service. Press Esc or click the button again to go back.
+
 ### Large maps
 
 - The map shows the 50 services with the most spans. The others are in one box,
   **Other services**. Click **Show all** to see every service.
-- When you zoom out far on a large map, the boxes show no text, because the text
-  is too small to read. Zoom in to read it.
+- When you zoom out far on a map with 100 services or more, the boxes show no
+  text, because the text is too small to read and panning stays fast. Zoom in
+  to read it. A smaller map keeps its text at every zoom.
 - The map reads at most the **Longest service map window** of App Config, at the
   end of the time range.
 - When the window has more than 2 million spans, CHOps reads a sample of the
@@ -375,7 +380,8 @@ Click **Live** to see new lines as they arrive. The filters still apply.
   takes longer than the query time limit on a busy server. The live tail tries
   again at the next interval. It stops after 3 failed refreshes in a row, and
   says why. It stops at once when CHOps refuses the request, for example above
-  the number of live tails.
+  the number of live tails. **Refresh** or a change of the filters removes the
+  message.
 
 Each cluster can have at most 10 live tails at a time (**Live tails at a time**
 in App Config). Above that number, CHOps refuses a new live tail and says why. A
@@ -474,7 +480,8 @@ numbers as the page.
 super admins can do this. The dashboard chart:
 
 - shows the last minutes of the time range of the page. On the dashboard, the
-  filter **minutes** changes the range.
+  filter **Time window (minutes)** changes the range. CHOps gives the filter this
+  label when you add the chart, unless the dashboard already has a label for it.
 - has at most 30 points, because a dashboard chart shows every time label.
 - shows times in the time zone of the ClickHouse server. The Metrics page shows
   times in the time zone of your browser.
@@ -553,6 +560,10 @@ source, the time range, the filters, the chart and the group by. Open the
 - Click a view in the menu to open it. **My views** are yours. **Shared views**
   come from other users.
 - **Manage views...** renames, shares, stops sharing or deletes a view.
+
+When the page matches a saved view, the button shows its name, for example
+**Views: Checkout errors**. A change of a filter or of the time range makes the
+page a new, unsaved view, and the button shows **Views** again.
 
 Each user can save views, also users with read-only access. You can change and
 delete your own views. An admin can also change and delete the shared views of

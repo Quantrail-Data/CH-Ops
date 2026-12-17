@@ -11,6 +11,7 @@ import {
   layoutServiceGraph,
   neighbours,
   smoothPath,
+  showsPlainBoxes,
 } from "../../src/frontend/components/otel/serviceMapGraph.js";
 
 const node = (service, spans, errors = 0, p95 = 1) => ({ service, spans, errors, p95 });
@@ -72,5 +73,22 @@ describe("drawing helpers", () => {
     const result = neighbours(edges, "b");
     expect(result.callers.map((item) => item.source)).toEqual(["c", "a"]);
     expect(result.called.map((item) => item.target)).toEqual(["d"]);
+  });
+});
+
+describe("showsPlainBoxes", () => {
+  it("keeps the names of a small map at every zoom", () => {
+    expect(showsPlainBoxes(18, 0.1)).toBe(false);
+    expect(showsPlainBoxes(99, 0.05)).toBe(false);
+  });
+
+  it("shows plain boxes on a large map that is zoomed far out", () => {
+    expect(showsPlainBoxes(100, 0.3)).toBe(true);
+    expect(showsPlainBoxes(500, 0.44)).toBe(true);
+  });
+
+  it("shows names on a large map at a normal zoom", () => {
+    expect(showsPlainBoxes(500, 0.45)).toBe(false);
+    expect(showsPlainBoxes(500, 1)).toBe(false);
   });
 });

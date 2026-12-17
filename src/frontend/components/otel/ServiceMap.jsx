@@ -7,9 +7,9 @@
 // the layout runs only when the data changes, and a large map uses a fast
 // layout in columns (see serviceMapGraph.js).
 
-import { memo, useEffect, useMemo, useState } from "react";
+import { memo, useEffect, useMemo, useRef, useState } from "react";
 import { useNavigate, useSearchParams } from "react-router-dom";
-import { BaseEdge, Controls, EdgeLabelRenderer, Handle, MarkerType, MiniMap, Position, ReactFlow, ReactFlowProvider, getBezierPath, useReactFlow, useStore } from "@xyflow/react";
+import { BaseEdge, ControlButton, Controls, EdgeLabelRenderer, Handle, MarkerType, MiniMap, Position, ReactFlow, ReactFlowProvider, getBezierPath, useReactFlow, useStore } from "@xyflow/react";
 import "@xyflow/react/dist/style.css";
 import Icon from "../common/Icon.jsx";
 import { Badge, Button, Notice } from "../ui/index.jsx";
@@ -20,7 +20,7 @@ import OtelToolbar from "./OtelToolbar.jsx";
 import { NoSourceYet, isSpanLogSource } from "./OtelTraces.jsx";
 import { SqlButton } from "./TraceExplorer.jsx";
 import { pickSource, rememberSource, useOtelSources, useThemeKey } from "./otelHooks.js";
-import { DEFAULT_SERVICE_LIMIT, NODE_HEIGHT, NODE_WIDTH, OTHER_SERVICES, edgeId, edgeWidth, groupTopServices, layoutServiceGraph, neighbours, smoothPath } from "./serviceMapGraph.js";
+import { DEFAULT_SERVICE_LIMIT, NODE_HEIGHT, NODE_WIDTH, OTHER_SERVICES, edgeId, showsPlainBoxes, edgeWidth, groupTopServices, layoutServiceGraph, neighbours, smoothPath } from "./serviceMapGraph.js";
 import { formatDurationNs, formatPercent, formatRate, rangeForRequest, rateUnit, readTraceQuery, writeTraceQuery } from "./traceHelpers.js";
 import "./otel.css";
 
@@ -31,9 +31,6 @@ const EDGE_LABEL_LIMIT = 120;
 const MINIMAP_MIN_NODES = 40;
 const MINIMAP_MAX_NODES = 300;
 const ERROR_RATE_WARNING = 0.05;
-// Below this zoom the text in a node is too small to read. The nodes then show
-// as plain boxes, which makes panning a large map much faster.
-const TEXT_MIN_ZOOM = 0.45;
 
 const ServiceNode = memo(function ServiceNode({ data }) {
   const { node, rate, unit, dimmed, selected } = data;
@@ -90,10 +87,27 @@ function formatLocalTime(iso) {
 }
 const EDGE_TYPES = { routed: RoutedEdge };
 
-function MapCanvas({ graph, positions, edgePoints, selected, onSelect, windowSeconds, unit, themeKey }) {
+// The map in full screen, or back. The map body holds the map and the side
+// panel, so both stay visible in full screen.
+function useFullScreen(elementRef) {
+  const [isFullScreen, setIsFullScreen] = useState(false);
+  useEffect(() => {
+    const update = () => setIsFullScreen(Boolean(elementRef.current) && document.fullscreenElement === elementRef.current);
+    document.addEventListener("fullscreenchange", update);
+    return () => document.removeEventListener("fullscreenchange", update);
+  }, [elementRef]);
+  const toggle = () => {
+    if (document.fullscreenElement) document.exitFullscreen?.();
+    else elementRef.current?.requestFullscreen?.();
+  };
+  return { isFullScreen, toggle };
+}
+
+function MapCanvas({ graph, positions, edgePoints, selected, onSelect, windowSeconds, unit, themeKey, fullScreen }) {
   const { fitView } = useReactFlow();
+  const nodeCount = graph.nodes.length;
   // A class on the map, not a change of each node, so the nodes do not render again.
-  const far = useStore((state) => state.transform[2] < TEXT_MIN_ZOOM);
+  const far = useStore((state) => showsPlainBoxes(nodeCount, state.transform[2]));
 
   const related = useMemo(() => {
     if (!selected) return null;
@@ -147,10 +161,12 @@ function MapCanvas({ graph, positions, edgePoints, selected, onSelect, windowSec
     });
   }, [graph, edgePoints, selected, windowSeconds, unit]);
 
+  // The map is drawn again after a theme change and changes size in full
+  // screen, so it is fitted again then too.
   useEffect(() => {
     const timer = setTimeout(() => fitView({ padding: 0.08, maxZoom: 1.2 }), 30);
     return () => clearTimeout(timer);
-  }, [graph, positions, fitView]);
+  }, [graph, positions, fitView, themeKey, fullScreen.isFullScreen]);
 
   return (
     <ReactFlow
@@ -170,7 +186,11 @@ function MapCanvas({ graph, positions, edgePoints, selected, onSelect, windowSec
       maxZoom={2}
       proOptions={{ hideAttribution: true }}
     >
-      <Controls showInteractive={false} />
+      <Controls showInteractive={false} fitViewOptions={{ padding: 0.08, maxZoom: 1.2 }}>
+        <ControlButton onClick={fullScreen.toggle} title={fullScreen.isFullScreen ? "Exit full screen" : "Full screen"} aria-label={fullScreen.isFullScreen ? "Exit full screen" : "Full screen"}>
+          <Icon className={fullScreen.isFullScreen ? "ti ti-minimize" : "ti ti-maximize"} />
+        </ControlButton>
+      </Controls>
       {graph.nodes.length > MINIMAP_MIN_NODES && graph.nodes.length <= MINIMAP_MAX_NODES && <MiniMap pannable zoomable nodeColor="var(--text-muted)" style={{ width: 160, height: 110 }} />}
     </ReactFlow>
   );
@@ -231,6 +251,8 @@ export default function ServiceMap() {
   const { selectedClusterId } = useConnection();
   const { model, sources: traceSources, error: sourcesError } = useOtelSources(selectedClusterId, "traces");
   const themeKey = useThemeKey();
+  const mapBodyRef = useRef(null);
+  const fullScreen = useFullScreen(mapBodyRef);
   const [refreshKey, setRefreshKey] = useState(0);
   const [result, setResult] = useState({ data: null, error: null, loading: false });
   const [showAll, setShowAll] = useState(false);
@@ -358,11 +380,11 @@ export default function ServiceMap() {
               )}
             </div>
           ) : (
-            <div className={`otel-map-body ${selected ? "has-panel" : ""}`}>
+            <div ref={mapBodyRef} className={`otel-map-body ${selected ? "has-panel" : ""}`}>
               <div className="card otel-map-canvas" data-node-count={graph?.nodes.length} data-layout-ms={layout?.milliseconds}>
                 {ready ? (
                   <ReactFlowProvider>
-                    <MapCanvas graph={layout.graph} positions={layout.positions} edgePoints={layout.edgePoints} selected={selected} onSelect={setSelected} windowSeconds={windowSeconds} unit={unit} themeKey={themeKey} />
+                    <MapCanvas graph={layout.graph} positions={layout.positions} edgePoints={layout.edgePoints} selected={selected} onSelect={setSelected} windowSeconds={windowSeconds} unit={unit} themeKey={themeKey} fullScreen={fullScreen} />
                   </ReactFlowProvider>
                 ) : (
                   <div className="loading-spinner" />

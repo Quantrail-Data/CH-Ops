@@ -10,7 +10,7 @@ import { Modal } from "../ui/modal.jsx";
 import { useToast } from "../layout/Toast.jsx";
 import { apiFetch } from "../../utils/api.js";
 import { DRAWER_MENU_Z_INDEX } from "./otelMapping.js";
-import { dashboardChart, freeGridPosition, rangeMinutes } from "./metricHelpers.js";
+import { TIME_WINDOW_LABEL, dashboardChart, filtersWithTimeWindowLabel, freeGridPosition, rangeMinutes } from "./metricHelpers.js";
 
 function stepText(seconds) {
   if (seconds >= 3600) return `${seconds / 3600} h`;
@@ -45,6 +45,11 @@ export default function AddToDashboard({ result, range, defaultName, onClose }) 
       const dashboard = dashboards.find((item) => item.id === id);
       const chart = dashboardChart({ result, name: name.trim(), dashboardId: id, minutes, position: freeGridPosition(charts || [], dashboard?.columns || 2) });
       await apiFetch("/api/dashboards/charts", { method: "POST", body: JSON.stringify(chart) });
+      // The chart is saved. A failed label is not worth an error message.
+      const labelledFilters = filtersWithTimeWindowLabel(dashboard?.filters);
+      if (labelledFilters) {
+        await apiFetch(`/api/dashboards/${id}`, { method: "PUT", body: JSON.stringify({ filters: labelledFilters }) }).catch(() => {});
+      }
       toast.success(`Added "${chart.name}" to the dashboard "${dashboard?.name ?? ""}".`);
       onClose();
     } catch (saveError) {
@@ -69,7 +74,7 @@ export default function AddToDashboard({ result, range, defaultName, onClose }) 
             <Input aria-label="Chart name" value={name} maxLength={120} onChange={(event) => setName(event.target.value)} style={{ width: "100%" }} />
           </FormField>
           <p className="otel-muted otel-small" style={{ marginTop: 12 }}>
-            The chart shows the last {minutes.toLocaleString()} minutes. On the dashboard, the filter &quot;minutes&quot; changes that.
+            The chart shows the last {minutes.toLocaleString()} minutes. On the dashboard, the filter &quot;{TIME_WINDOW_LABEL}&quot; changes that.
             Each point is {stepText(result.dashboardStepSeconds)}, so the chart has at most 30 points.
           </p>
         </>

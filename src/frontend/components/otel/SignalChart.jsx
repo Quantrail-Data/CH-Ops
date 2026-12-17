@@ -62,7 +62,7 @@ export default function SignalChart({ endpoint, signal, sourceId, range, filters
     return (
       <div className="otel-section-title otel-chart-closed">
         <span>Chart</span>
-        <Button variant="ghost" size="sm" onClick={() => set({ open: true })}>
+        <Button variant="secondary" size="sm" onClick={() => set({ open: true })}>
           <Icon className="ti ti-chart-line" /> Chart these {what}
         </Button>
       </div>

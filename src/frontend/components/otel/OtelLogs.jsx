@@ -360,9 +360,13 @@ function LogsExplorer({ source, sources, model, query, onQueryChange, refreshKey
     onStop: stopLive,
   });
 
+  // A refresh loads the lines again, so an old live tail message is gone.
+  useEffect(() => setLiveNotice(null), [refreshKey]);
+
   // New filters stop the live tail: the lines on screen would not match them.
   const setFilters = (next) => {
     if (live) stopLive(null);
+    setLiveNotice(null);
     onQueryChange({ ...query, filters: next });
   };
   const error = facets.error || histogram.error || search.error;

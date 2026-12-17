@@ -91,7 +91,7 @@ export default function EventDeltas({
     return (
       <div className="otel-section-title otel-chart-closed">
         <span>Compare</span>
-        <Button variant="ghost" size="sm" onClick={() => setOpen(true)}>
+        <Button variant="secondary" size="sm" onClick={() => setOpen(true)}>
           <Icon className="ti ti-arrows-diff" /> Compare slow and fast spans
         </Button>
       </div>

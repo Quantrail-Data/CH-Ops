@@ -161,6 +161,7 @@ export default function SavedViews({ page, sourceId }) {
   const mine = views.filter((view) => view.mine);
   const shared = views.filter((view) => !view.mine);
   const current = searchParams.toString();
+  const activeView = views.find((view) => view.query === current);
   const item = (view) => (
     <DropdownMenuItem key={view.id} onClick={() => setSearchParams(new URLSearchParams(view.query))} title={view.name}>
       {view.query === current ? <Icon className="ti ti-check" /> : <Icon className="ti ti-bookmark" />}
@@ -171,8 +172,10 @@ export default function SavedViews({ page, sourceId }) {
   return (
     <>
       <DropdownMenu>
-        <DropdownMenuTrigger render={<Button variant="secondary" size="sm" aria-label="Saved views" />}>
-          <Icon className="ti ti-bookmarks" /> Views
+        <DropdownMenuTrigger
+          render={<Button variant="secondary" size="sm" aria-label={activeView ? `Saved views, active view: ${activeView.name}` : "Saved views"} title={activeView?.name} />}
+        >
+          <Icon className="ti ti-bookmarks" /> {activeView ? <>Views: <span className="otel-view-button-name">{activeView.name}</span></> : "Views"}
         </DropdownMenuTrigger>
         <DropdownMenuContent align="end" className="tw:min-w-[260px] tw:max-w-[360px]">
           {mine.length > 0 && (

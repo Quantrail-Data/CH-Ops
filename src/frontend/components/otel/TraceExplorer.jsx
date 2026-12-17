@@ -53,7 +53,7 @@ export function SqlButton({ sql, label = "Open in SQL editor" }) {
   if (!sql) return null;
   return (
     <Button
-      variant="ghost"
+      variant="secondary"
       size="sm"
       title={label}
       onClick={() => {
