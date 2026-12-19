@@ -170,16 +170,16 @@ function LineDetails({ source, sources, line, onClose }) {
           <Button variant="ghost" size="sm" onClick={onClose} aria-label="Close"><Icon className="ti ti-x" /></Button>
         </span>
       </div>
-      <div className="otel-span-facts">
-        <span className="otel-muted">Time</span><span>{logTimeText(line.timeNs)}</span>
-        <span className="otel-muted">Severity</span>
-        <span>
+      <div className="otel-span-facts" style={{ gridTemplateColumns: "110px minmax(0, 1fr)", alignItems: "start", rowGap: 6, columnGap: 12 }}>
+        <span className="otel-muted" style={{ whiteSpace: "nowrap" }}>Time</span><span style={{ minWidth: 0, overflowWrap: "anywhere" }}>{logTimeText(line.timeNs)}</span>
+        <span className="otel-muted" style={{ whiteSpace: "nowrap" }}>Severity</span>
+        <span style={{ minWidth: 0, overflowWrap: "anywhere" }}>
           <SeverityBadge severity={line.severity} text={line.severityText} />
           {line.severityText && <span className="otel-muted otel-small"> text: {line.severityText}</span>}
         </span>
-        {line.service && <><span className="otel-muted">Service</span><span>{line.service}</span></>}
-        {line.traceId && <><span className="otel-muted">Trace id</span><code>{line.traceId}</code></>}
-        {line.spanId && <><span className="otel-muted">Span id</span><code>{line.spanId}</code></>}
+        {line.service && <><span className="otel-muted" style={{ whiteSpace: "nowrap" }}>Service</span><span style={{ minWidth: 0, overflowWrap: "anywhere" }}>{line.service}</span></>}
+        {line.traceId && <><span className="otel-muted" style={{ whiteSpace: "nowrap" }}>Trace id</span><code style={{ display: "inline-block", minWidth: 0, maxWidth: "100%", overflowWrap: "anywhere" }}>{line.traceId}</code></>}
+        {line.spanId && <><span className="otel-muted" style={{ whiteSpace: "nowrap" }}>Span id</span><code style={{ display: "inline-block", minWidth: 0, maxWidth: "100%", overflowWrap: "anywhere" }}>{line.spanId}</code></>}
       </div>
       {line.traceId && traceSource && (
         <Button

@@ -51,11 +51,13 @@ function CodeBlock({ label, text }) {
   }
   return (
     <div className="otel-code-block" style={{ marginTop: 12 }}>
-      <div className="otel-detail-title">{label}</div>
-      <Button className="otel-copy" variant="ghost" size="sm" onClick={copy} aria-label={`Copy the ${label.toLowerCase()}`}>
-        <Icon className="ti ti-copy" /> Copy
-      </Button>
-      <pre className="otel-stack">{text}</pre>
+      <div className="otel-detail-title" style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 8 }}>
+        <span>{label}</span>
+        <Button className="otel-copy" variant="ghost" size="sm" onClick={copy} aria-label={`Copy the ${label.toLowerCase()}`} style={{ position: "static", flexShrink: 0 }}>
+          <Icon className="ti ti-copy" /> Copy
+        </Button>
+      </div>
+      <pre className="otel-stack" style={{ marginTop: 8 }}>{text}</pre>
     </div>
   );
 }
@@ -250,7 +252,7 @@ function CheckData({ clusterId, options, isAdmin }) {
       <p className="otel-small">
         Start the collector, then click Check. CHOps looks for new rows every 5 seconds, for 15 minutes.
       </p>
-      <div className="otel-dialog-actions" style={{ justifyContent: "flex-start" }}>
+      <div className="otel-dialog-actions" style={{ justifyContent: "flex-start", alignItems: "center", flexWrap: "wrap" }}>
         {since ? (
           <Button variant="secondary" onClick={() => setSince(null)}><Icon className="ti ti-player-stop" /> Stop</Button>
         ) : (
@@ -258,7 +260,7 @@ function CheckData({ clusterId, options, isAdmin }) {
             <Icon className="ti ti-search" /> Check
           </Button>
         )}
-        {since && <span className="otel-muted otel-small">Looking for rows since {since.slice(11, 19)} UTC...</span>}
+        {since && <span className="otel-muted otel-small" style={{ display: "inline-flex", alignItems: "center" }}>Looking for rows since {since.slice(11, 19)} UTC...</span>}
       </div>
       {error && <Notice tone="danger" style={{ marginTop: 8 }}>{error}</Notice>}
       {data && (
@@ -273,12 +275,16 @@ function CheckData({ clusterId, options, isAdmin }) {
                   <td>{table.signal}</td>
                   <td><code>{table.table}</code></td>
                   <td className="otel-right">{table.error ? "-" : table.rows.toLocaleString()}</td>
-                  <td className="otel-exception-message">
-                    {table.error && table.error}
-                    {!table.error && !table.newest.length && "No rows yet."}
-                    {table.newest.map((row) => (
-                      <div key={`${row.time}-${row.text}`}>{row.time.slice(0, 19)} {row.service}: {row.text}</div>
-                    ))}
+                  <td>
+                    <div style={{ overflowX: "auto", whiteSpace: "nowrap", maxWidth: "100%" }}>
+                      {table.error && <div style={{ minWidth: "max-content" }}>{table.error}</div>}
+                      {!table.error && !table.newest.length && <div style={{ minWidth: "max-content" }}>No rows yet.</div>}
+                      {table.newest.map((row) => (
+                        <div key={`${row.time}-${row.text}`} style={{ minWidth: "max-content" }}>
+                          {row.time.slice(0, 19)} {row.service}: {row.text}
+                        </div>
+                      ))}
+                    </div>
                   </td>
                 </tr>
               ))}
