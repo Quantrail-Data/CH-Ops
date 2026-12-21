@@ -14,6 +14,7 @@ import { useToast } from "../layout/Toast.jsx";
 import WritePlan, { RunResult } from "./WritePlan.jsx";
 import WriteUser from "./WriteUser.jsx";
 import "./otel.css";
+import DataTable from "../layout/DataTable.jsx";
 
 const SIGNALS = [
   ["traces", "Traces", "otel_traces", 7],
@@ -35,7 +36,9 @@ export function tableOptions(form) {
     cluster: form.cluster.trim(),
     signals,
     names: Object.fromEntries(signals.map((id) => [id, form.names[id].trim()])),
-    ttlDays: Object.fromEntries(signals.map((id) => [id, Number(form.ttlDays[id] || 0)])),
+    ttlDays: Object.fromEntries(
+      signals.map((id) => [id, Number(form.ttlDays[id] || 0)]),
+    ),
   };
 }
 
@@ -46,54 +49,127 @@ function CodeBlock({ label, text }) {
       await navigator.clipboard.writeText(text);
       toast.success(`Copied the ${label.toLowerCase()}.`);
     } catch {
-      toast.error("The browser did not allow the copy. Select the text and copy it.");
+      toast.error(
+        "The browser did not allow the copy. Select the text and copy it.",
+      );
     }
   }
   return (
     <div className="otel-code-block" style={{ marginTop: 12 }}>
-      <div className="otel-detail-title" style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 8 }}>
+      <div
+        className="otel-detail-title"
+        style={{
+          display: "flex",
+          alignItems: "center",
+          justifyContent: "space-between",
+          gap: 8,
+        }}
+      >
         <span>{label}</span>
-        <Button className="otel-copy" variant="ghost" size="sm" onClick={copy} aria-label={`Copy the ${label.toLowerCase()}`} style={{ position: "static", flexShrink: 0 }}>
+        <Button
+          className="otel-copy"
+          variant="ghost"
+          size="sm"
+          onClick={copy}
+          aria-label={`Copy the ${label.toLowerCase()}`}
+          style={{ position: "static", flexShrink: 0 }}
+        >
           <Icon className="ti ti-copy" /> Copy
         </Button>
       </div>
-      <pre className="otel-stack" style={{ marginTop: 8 }}>{text}</pre>
+      <pre className="otel-stack" style={{ marginTop: 8 }}>
+        {text}
+      </pre>
     </div>
   );
 }
 
 function TablesForm({ form, setForm }) {
   const set = (part) => setForm({ ...form, ...part });
-  const setFor = (field, id, value) => set({ [field]: { ...form[field], [id]: value } });
+  const setFor = (field, id, value) =>
+    set({ [field]: { ...form[field], [id]: value } });
   return (
     <>
       <div className="otel-setup-grid">
         <FormField label="Database">
-          <Input aria-label="Database" value={form.database} maxLength={63} onChange={(event) => set({ database: event.target.value })} />
+          <Input
+            aria-label="Database"
+            value={form.database}
+            maxLength={63}
+            onChange={(event) => set({ database: event.target.value })}
+          />
         </FormField>
-        <FormField label="ClickHouse cluster (empty for one server)" hint="The name in system.clusters. Then the tables are Replicated tables with Distributed tables in front.">
-          <Input aria-label="ClickHouse cluster" value={form.cluster} maxLength={128} onChange={(event) => set({ cluster: event.target.value })} />
+        <FormField
+          label="ClickHouse cluster (empty for one server)"
+          hint="The name in system.clusters. Then the tables are Replicated tables with Distributed tables in front."
+        >
+          <Input
+            aria-label="ClickHouse cluster"
+            value={form.cluster}
+            maxLength={128}
+            onChange={(event) => set({ cluster: event.target.value })}
+          />
         </FormField>
       </div>
       <div className="otel-table-scroll" style={{ marginTop: 12 }}>
         <table className="data-table otel-compact-table">
           <thead>
-            <tr><th>Signal</th><th>Table name</th><th>Keep data for (days, 0 keeps all)</th></tr>
+            <tr>
+              <th>Signal</th>
+              <th>Table name</th>
+              <th>Keep data for (days, 0 keeps all)</th>
+            </tr>
           </thead>
           <tbody>
             {SIGNALS.map(([id, label]) => (
               <tr key={id}>
                 <td>
                   <label className="otel-check">
-                    <input type="checkbox" aria-label={label} checked={form.signals[id]} onChange={(event) => setFor("signals", id, event.target.checked)} /> {label}
+                    <input
+                      type="checkbox"
+                      aria-label={label}
+                      checked={form.signals[id]}
+                      onChange={(event) =>
+                        setFor("signals", id, event.target.checked)
+                      }
+                    />{" "}
+                    {label}
                   </label>
                 </td>
                 <td>
-                  <Input aria-label={`${label} table name`} value={form.names[id]} maxLength={63} disabled={!form.signals[id]} onChange={(event) => setFor("names", id, event.target.value)} style={{ width: 240 }} />
-                  {id === "metrics" && <div className="otel-muted otel-small">Five tables: {form.names.metrics}_gauge, _sum, _histogram, _exponential_histogram, _summary.</div>}
+                  <Input
+                    aria-label={`${label} table name`}
+                    value={form.names[id]}
+                    maxLength={63}
+                    disabled={!form.signals[id]}
+                    onChange={(event) =>
+                      setFor("names", id, event.target.value)
+                    }
+                    style={{ width: 240 }}
+                  />
+                  {id === "metrics" && (
+                    <div className="otel-muted otel-small">
+                      Five tables: {form.names.metrics}_gauge, _sum, _histogram,
+                      _exponential_histogram, _summary.
+                    </div>
+                  )}
                 </td>
                 <td>
-                  <Input aria-label={`${label} TTL days`} inputMode="numeric" value={form.ttlDays[id]} maxLength={4} disabled={!form.signals[id]} onChange={(event) => setFor("ttlDays", id, event.target.value.replace(/\D/g, ""))} style={{ width: 120 }} />
+                  <Input
+                    aria-label={`${label} TTL days`}
+                    inputMode="numeric"
+                    value={form.ttlDays[id]}
+                    maxLength={4}
+                    disabled={!form.signals[id]}
+                    onChange={(event) =>
+                      setFor(
+                        "ttlDays",
+                        id,
+                        event.target.value.replace(/\D/g, ""),
+                      )
+                    }
+                    style={{ width: 120 }}
+                  />
                 </td>
               </tr>
             ))}
@@ -119,7 +195,9 @@ function CreateTables({ clusterId, options, connected }) {
   async function showSql() {
     setResult(null);
     try {
-      setPlan(await post("/api/otel/write/tables/plan", { clusterId, options }));
+      setPlan(
+        await post("/api/otel/write/tables/plan", { clusterId, options }),
+      );
     } catch (error) {
       setPlan({ error: error.message });
     }
@@ -128,7 +206,13 @@ function CreateTables({ clusterId, options, connected }) {
   async function run() {
     setRunning(true);
     try {
-      setResult(await post("/api/otel/write/tables", { clusterId, options, confirm: true }));
+      setResult(
+        await post("/api/otel/write/tables", {
+          clusterId,
+          options,
+          confirm: true,
+        }),
+      );
     } catch (error) {
       setResult({ error: error.message });
     } finally {
@@ -138,22 +222,42 @@ function CreateTables({ clusterId, options, connected }) {
 
   return (
     <>
-      <div className="otel-dialog-actions" style={{ justifyContent: "flex-start" }}>
-        <Button variant="secondary" onClick={showSql} disabled={!options.signals.length}>
+      <div
+        className="otel-dialog-actions"
+        style={{ justifyContent: "flex-start" }}
+      >
+        <Button
+          variant="secondary"
+          onClick={showSql}
+          disabled={!options.signals.length}
+        >
           <Icon className="ti ti-code" /> Show the SQL
         </Button>
       </div>
-      {plan?.error && <Notice tone="danger" style={{ marginTop: 8 }}>{plan.error}</Notice>}
+      {plan?.error && (
+        <Notice tone="danger" style={{ marginTop: 8 }}>
+          {plan.error}
+        </Notice>
+      )}
       {plan && !plan.error && (
         <>
           <p className="otel-muted otel-small" style={{ marginTop: 8 }}>
-            {plan.statements.length} statements for ClickHouse {plan.serverVersion}, from the table templates of the ClickHouse exporter{" "}
-            {plan.fullTextSearch ? "with text indexes (ClickHouse 26.2 and up)." : "with bloom filter indexes."} Each statement has IF NOT
-            EXISTS, so tables that exist already do not change.
+            {plan.statements.length} statements for ClickHouse{" "}
+            {plan.serverVersion}, from the table templates of the ClickHouse
+            exporter{" "}
+            {plan.fullTextSearch
+              ? "with text indexes (ClickHouse 26.2 and up)."
+              : "with bloom filter indexes."}{" "}
+            Each statement has IF NOT EXISTS, so tables that exist already do
+            not change.
           </p>
           <WritePlan
             key={key}
-            sql={plan.statements.map((statement) => `-- ${statement.name}\n${statement.sql.trim()};`).join("\n\n")}
+            sql={plan.statements
+              .map(
+                (statement) => `-- ${statement.name}\n${statement.sql.trim()};`,
+              )
+              .join("\n\n")}
             grants={plan.grants}
             connected={connected}
             running={running}
@@ -177,7 +281,9 @@ function CollectorConfig({ options }) {
     if (!options.signals.length) return undefined;
     let cancelled = false;
     const timer = setTimeout(() => {
-      post("/api/otel/write/collector-config", { options: { ...options, endpoint: endpoint.trim(), createdByChops } })
+      post("/api/otel/write/collector-config", {
+        options: { ...options, endpoint: endpoint.trim(), createdByChops },
+      })
         .then((result) => !cancelled && setData(result))
         .catch((error) => !cancelled && setData({ error: error.message }));
     }, 300);
@@ -190,19 +296,41 @@ function CollectorConfig({ options }) {
   return (
     <>
       <div className="otel-setup-grid">
-        <FormField label="ClickHouse address, as the collector sees it" hint="CHOps cannot know it. Native port: tcp://host:9000. HTTPS: https://host:8443.">
-          <Input aria-label="ClickHouse address" value={endpoint} maxLength={300} onChange={(event) => setEndpoint(event.target.value)} />
+        <FormField
+          label="ClickHouse address, as the collector sees it"
+          hint="CHOps cannot know it. Native port: tcp://host:9000. HTTPS: https://host:8443."
+        >
+          <Input
+            aria-label="ClickHouse address"
+            value={endpoint}
+            maxLength={300}
+            onChange={(event) => setEndpoint(event.target.value)}
+          />
         </FormField>
       </div>
       <label className="otel-check" style={{ marginTop: 8 }}>
-        <input type="checkbox" checked={createdByChops} onChange={(event) => setCreatedByChops(event.target.checked)} /> CHOps creates the tables (the
-        collector does not)
+        <input
+          type="checkbox"
+          checked={createdByChops}
+          onChange={(event) => setCreatedByChops(event.target.checked)}
+        />{" "}
+        CHOps creates the tables (the collector does not)
       </label>
-      {data?.error && <Notice tone="danger" style={{ marginTop: 8 }}>{data.error}</Notice>}
+      {data?.error && (
+        <Notice tone="danger" style={{ marginTop: 8 }}>
+          {data.error}
+        </Notice>
+      )}
       {data && !data.error && (
         <>
-          <CodeBlock label="Collector config (otel-collector.yaml)" text={data.config} />
-          <CodeBlock label="ClickHouse user for the collector" text={data.grantsSql} />
+          <CodeBlock
+            label="Collector config (otel-collector.yaml)"
+            text={data.config}
+          />
+          <CodeBlock
+            label="ClickHouse user for the collector"
+            text={data.grantsSql}
+          />
           <CodeBlock label="Run with Docker" text={data.docker} />
           <CodeBlock label="Run on Kubernetes" text={data.kubernetes} />
         </>
@@ -222,7 +350,11 @@ function CheckData({ clusterId, options, isAdmin }) {
     let stopped = false;
     async function check() {
       try {
-        const result = await post("/api/otel/write/check-data", { clusterId, options, since });
+        const result = await post("/api/otel/write/check-data", {
+          clusterId,
+          options,
+          since,
+        });
         if (!stopped) {
           setData(result);
           setError(null);
@@ -247,62 +379,71 @@ function CheckData({ clusterId, options, isAdmin }) {
   }, [since]); // eslint-disable-line react-hooks/exhaustive-deps -- A new check starts only with the button.
 
   const anyRows = data?.tables.some((table) => table.rows > 0);
+
   return (
     <>
       <p className="otel-small">
-        Start the collector, then click Check. CHOps looks for new rows every 5 seconds, for 15 minutes.
+        Start the collector, then click Check. CHOps looks for new rows every 5
+        seconds, for 15 minutes.
       </p>
-      <div className="otel-dialog-actions" style={{ justifyContent: "flex-start", alignItems: "center", flexWrap: "wrap" }}>
+      <div
+        className="otel-dialog-actions"
+        style={{
+          justifyContent: "flex-start",
+          alignItems: "center",
+          // flexWrap: "wrap",
+          overflowX:"auto"
+        }}
+      >
         {since ? (
-          <Button variant="secondary" onClick={() => setSince(null)}><Icon className="ti ti-player-stop" /> Stop</Button>
+          <Button variant="secondary" onClick={() => setSince(null)}>
+            <Icon className="ti ti-player-stop" /> Stop
+          </Button>
         ) : (
-          <Button variant="secondary" onClick={() => setSince(new Date(Date.now() - 60000).toISOString())} disabled={!options.signals.length}>
+          <Button
+            variant="secondary"
+            onClick={() => setSince(new Date(Date.now() - 60000).toISOString())}
+            disabled={!options.signals.length}
+          >
             <Icon className="ti ti-search" /> Check
           </Button>
         )}
-        {since && <span className="otel-muted otel-small" style={{ display: "inline-flex", alignItems: "center" }}>Looking for rows since {since.slice(11, 19)} UTC...</span>}
+        {since && (
+          <span
+            className="otel-muted otel-small"
+            style={{ display: "inline-flex", alignItems: "center" }}
+          >
+            Looking for rows since {since.slice(11, 19)} UTC...
+          </span>
+        )}
       </div>
-      {error && <Notice tone="danger" style={{ marginTop: 8 }}>{error}</Notice>}
+      {error && (
+        <Notice tone="danger" style={{ marginTop: 8 }}>
+          {error}
+        </Notice>
+      )}
       {data && (
-        <div className="otel-table-scroll" style={{ marginTop: 8 }}>
-          <table className="data-table otel-compact-table">
-            <thead>
-              <tr><th>Signal</th><th>Table</th><th className="otel-right">New rows</th><th>Newest</th></tr>
-            </thead>
-            <tbody>
-              {data.tables.map((table) => (
-                <tr key={table.table}>
-                  <td>{table.signal}</td>
-                  <td><code>{table.table}</code></td>
-                  <td className="otel-right">{table.error ? "-" : table.rows.toLocaleString()}</td>
-                  <td>
-                    <div style={{ overflowX: "auto", whiteSpace: "nowrap", maxWidth: "100%" }}>
-                      {table.error && <div style={{ minWidth: "max-content" }}>{table.error}</div>}
-                      {!table.error && !table.newest.length && <div style={{ minWidth: "max-content" }}>No rows yet.</div>}
-                      {table.newest.map((row) => (
-                        <div key={`${row.time}-${row.text}`} style={{ minWidth: "max-content" }}>
-                          {row.time.slice(0, 19)} {row.service}: {row.text}
-                        </div>
-                      ))}
-                    </div>
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
+        <div className="w-[90%]" style={{ marginTop: 8}}>
+        
+          <DataTable columns={["signal","table","new rows","newest"]} rows={data?.tables} OtelCheck={true} />
         </div>
       )}
       {anyRows && (
         <Notice tone="success" style={{ marginTop: 8 }}>
           Data arrives.{" "}
           {isAdmin ? (
-            <button type="button" className="otel-link" onClick={() => navigate("/admin/otel-sources")}>
+            <button
+              type="button"
+              className="otel-link"
+              onClick={() => navigate("/admin/otel-sources")}
+            >
               Add a source in OTel Sources
             </button>
           ) : (
             "Ask an admin to add a source in Control panel > OTel Sources"
           )}{" "}
-          with the type OpenTelemetry Collector exporter and the database {options.database}.
+          with the type OpenTelemetry Collector exporter and the database{" "}
+          {options.database}.
         </Notice>
       )}
     </>
@@ -318,7 +459,9 @@ export default function OtelSetup() {
     cluster: "",
     signals: Object.fromEntries(SIGNALS.map(([id]) => [id, true])),
     names: Object.fromEntries(SIGNALS.map(([id, , name]) => [id, name])),
-    ttlDays: Object.fromEntries(SIGNALS.map(([id, , , days]) => [id, String(days)])),
+    ttlDays: Object.fromEntries(
+      SIGNALS.map(([id, , , days]) => [id, String(days)]),
+    ),
   });
   const role = auth?.role;
   const canWrite = ["editor", "admin", "superadmin"].includes(role);
@@ -328,28 +471,56 @@ export default function OtelSetup() {
   return (
     <div className="page-content">
       <div className="section-header">
-        <h2 className="section-title"><Icon className="ti ti-tool" /> OTel Setup</h2>
+        <h2 className="section-title">
+          <Icon className="ti ti-tool" /> OTel Setup
+        </h2>
       </div>
       <p className="otel-intro">
-        Send OpenTelemetry data to ClickHouse with the OpenTelemetry Collector. 1. Create the tables. 2. Run the collector
-        with the config below. 3. Check that data arrives, then add a source.
+        Send OpenTelemetry data to ClickHouse with the OpenTelemetry Collector.
+        1. Create the tables. 2. Run the collector with the config below. 3.
+        Check that data arrives, then add a source.
       </p>
-      {!canWrite && <Notice tone="info">Only editors and admins can use this page.</Notice>}
+      {!canWrite && (
+        <Notice tone="info">Only editors and admins can use this page.</Notice>
+      )}
       {canWrite && (
         <>
-          <WriteUser clusterId={selectedClusterId} onChange={(status) => setConnected(Boolean(status?.connected && status.clusterId === selectedClusterId))} />
+          <WriteUser
+            clusterId={selectedClusterId}
+            onChange={(status) =>
+              setConnected(
+                Boolean(
+                  status?.connected && status.clusterId === selectedClusterId,
+                ),
+              )
+            }
+          />
           <div className="card otel-section">
-            <div className="otel-section-title"><span>1. Create the OTel tables</span></div>
+            <div className="otel-section-title">
+              <span>1. Create the OTel tables</span>
+            </div>
             <TablesForm form={form} setForm={setForm} />
-            <CreateTables clusterId={selectedClusterId} options={options} connected={connected} />
+            <CreateTables
+              clusterId={selectedClusterId}
+              options={options}
+              connected={connected}
+            />
           </div>
           <div className="card otel-section">
-            <div className="otel-section-title"><span>2. Collector config</span></div>
+            <div className="otel-section-title">
+              <span>2. Collector config</span>
+            </div>
             <CollectorConfig options={options} />
           </div>
           <div className="card otel-section">
-            <div className="otel-section-title"><span>3. Check data</span></div>
-            <CheckData clusterId={selectedClusterId} options={options} isAdmin={isAdmin} />
+            <div className="otel-section-title">
+              <span>3. Check data</span>
+            </div>
+            <CheckData
+              clusterId={selectedClusterId}
+              options={options}
+              isAdmin={isAdmin}
+            />
           </div>
         </>
       )}
