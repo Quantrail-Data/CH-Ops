@@ -403,6 +403,8 @@ export default function DataTable({
     variant === "single" ? " dt-single" : variant === "fixed" ? " dt-fixed" : ""
   }`;
 
+
+
   // A query with no result table (CREATE, INSERT, ...): only the logo, in the
   // middle of the whole results area. Inside the 200 px empty table it was
   // cut off.
@@ -568,7 +570,7 @@ export default function DataTable({
                     return (
                       <td key={c} style={{ whiteSpace: "nowrap" }}>
                         {row[c]?.map((value) => {
-                          return `${value.time.slice(0, 19)} ${value.service}: ${value.text}`;
+                          return (<span>{`${value.time.slice(0, 19)} ${value.service}: ${value.text}`} <br /></span>)
                         })}
                       </td>
                     );
@@ -586,6 +588,13 @@ export default function DataTable({
                     return (
                       <td key={c} style={{ whiteSpace: "nowrap" }}>
                         -
+                      </td>
+                    );
+                  }
+                   if (!isError && c === "new rows") {
+                    return (
+                      <td key={c} style={{ whiteSpace: "nowrap" }}>
+                        row["rows"]
                       </td>
                     );
                   }
