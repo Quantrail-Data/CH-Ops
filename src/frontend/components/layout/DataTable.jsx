@@ -404,7 +404,7 @@ export default function DataTable({
   }`;
 
 
-
+console.log(rows)
   // A query with no result table (CREATE, INSERT, ...): only the logo, in the
   // middle of the whole results area. Inside the 200 px empty table it was
   // cut off.
@@ -594,7 +594,7 @@ export default function DataTable({
                    if (!isError && c === "new rows") {
                     return (
                       <td key={c} style={{ whiteSpace: "nowrap" }}>
-                        row["rows"]
+                        {row["rows"]}
                       </td>
                     );
                   }
