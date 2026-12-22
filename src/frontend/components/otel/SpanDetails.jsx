@@ -95,7 +95,7 @@ export default function SpanDetails({ sourceId, traceId, span, offsetMs, onOpenL
 
   const details = state.data;
   return (
-    <div className="card otel-span-details">
+    <div className="card otel-span-details p-3 " style={{padding:"10px"}}>
       <div className="otel-section-title">
         <span className="otel-ellipsis" title={span.name}>{span.name}</span>
         <SqlButton sql={details?.sql} />
