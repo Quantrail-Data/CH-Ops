@@ -1,0 +1,91 @@
+{
+  "id": "signoz-traces-v3",
+  "version": 2,
+  "provider": "SigNoz",
+  "part": "traces",
+  "defaultTable": "signoz_traces.distributed_signoz_index_v3",
+  "fits": "Self-hosted SigNoz v0.59.0 and later (signoz-otel-collector v0.111.9 and later)",
+  "detectColumns": [
+    "trace_id",
+    "span_id",
+    "parent_span_id",
+    "name",
+    "duration_nano",
+    "ts_bucket_start",
+    "attributes_string"
+  ],
+  "fields": {
+    "traceId": {
+      "column": "trace_id"
+    },
+    "spanId": {
+      "column": "span_id"
+    },
+    "parentSpanId": {
+      "column": "parent_span_id"
+    },
+    "name": {
+      "column": "name"
+    },
+    "service": {
+      "anyOf": [
+        {
+          "column": "resource_string_service$$name"
+        },
+        {
+          "column": "resources_string",
+          "key": "service.name"
+        }
+      ]
+    },
+    "startTime": {
+      "column": "timestamp",
+      "unit": "auto"
+    },
+    "duration": {
+      "column": "duration_nano",
+      "unit": "ns"
+    },
+    "kind": {
+      "column": "kind_string"
+    },
+    "statusCode": {
+      "column": "status_code_string"
+    },
+    "statusMessage": {
+      "column": "status_message"
+    },
+    "attributes": {
+      "columns": [
+        "attributes_string",
+        "attributes_number",
+        "attributes_bool"
+      ]
+    },
+    "resource": {
+      "anyOf": [
+        {
+          "column": "resource"
+        },
+        {
+          "column": "resources_string"
+        }
+      ]
+    },
+    "eventNames": {
+      "column": "events"
+    },
+    "linksJson": {
+      "column": "links"
+    }
+  },
+  "timeBucket": {
+    "column": "ts_bucket_start",
+    "seconds": 1800
+  },
+  "addedFields": {
+    "2": [
+      "linksJson"
+    ]
+  }
+}

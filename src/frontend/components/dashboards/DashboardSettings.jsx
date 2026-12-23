@@ -90,6 +90,15 @@ export default function DashboardSettings({ filters, settings, onSave, onClose }
           )}
 
           {!!ordered.length && (
+            <p style={{ margin: "0 0 12px", fontSize: "0.8125rem", color: "var(--text-muted)", lineHeight: 1.45 }}>
+              <strong>Label</strong> is the name on the filter bar. <strong>Order</strong> sets the position
+              on the bar: a lower number comes first, and an empty order goes last. <strong>Default</strong> is the value
+              when the bar has none. <strong>Hidden</strong> removes the control from the bar, but the charts
+              still use the value. Open this dialog again to show a hidden filter.
+            </p>
+          )}
+
+          {!!ordered.length && (
             <div
               style={{
                 display: "grid",

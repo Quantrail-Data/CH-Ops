@@ -88,7 +88,7 @@ export async function validateWebhookUrl(
     return host;
   }
 
-  let addresses = [];
+  let addresses;
   try {
     addresses = await lookupAddresses(host);
   } catch {
@@ -718,7 +718,7 @@ export async function sendNotification(channelConfig, alert) {
     if (!config.webhook_url)
       throw new Error("Google Chat webhook_url is not configured");
     const checkedAddress = await validateWebhookUrl(config.webhook_url);
-    let statusText = "";
+    let statusText;
 
     if (d.kind === "failure") {
       statusText = `<font color="#FF0000"><b>Error:</b> ${d.error || "Evaluation failed"}</font>`;

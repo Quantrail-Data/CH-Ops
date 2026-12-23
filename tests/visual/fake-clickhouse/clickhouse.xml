@@ -1,9 +1,10 @@
 <!-- Turns on the system log tables that CHOps reads. Used only by the fake ClickHouse for the visual check.
-     New log entries are never flushed and text_log keeps only fatal messages, so the seeded data stays fixed. -->
+     New log entries are never flushed and text_log keeps only fatal messages, so the seeded data stays fixed.
+     metric_log uses the "wide" schema: newer versions keep the metrics in one map, and seed.py fills columns. -->
 <clickhouse>
   <timezone>UTC</timezone>
   <query_log><database>system</database><table>query_log</table><flush_interval_milliseconds>86400000</flush_interval_milliseconds></query_log>
-  <metric_log><database>system</database><table>metric_log</table><collect_interval_milliseconds>86400000</collect_interval_milliseconds><flush_interval_milliseconds>86400000</flush_interval_milliseconds></metric_log>
+  <metric_log><database>system</database><table>metric_log</table><schema_type>wide</schema_type><collect_interval_milliseconds>86400000</collect_interval_milliseconds><flush_interval_milliseconds>86400000</flush_interval_milliseconds></metric_log>
   <asynchronous_metric_log><database>system</database><table>asynchronous_metric_log</table><flush_interval_milliseconds>86400000</flush_interval_milliseconds></asynchronous_metric_log>
   <text_log><database>system</database><table>text_log</table><level>fatal</level><flush_interval_milliseconds>86400000</flush_interval_milliseconds></text_log>
   <part_log><database>system</database><table>part_log</table><flush_interval_milliseconds>86400000</flush_interval_milliseconds></part_log>

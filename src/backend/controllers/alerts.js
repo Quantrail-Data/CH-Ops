@@ -68,10 +68,18 @@ function rulesWithChannels(where, req) {
         return ch;
       })
       .filter(Boolean);
+    let parsedNodes = null;
+    if (rule.nodes) {
+      try {
+        parsedNodes = JSON.parse(rule.nodes);
+      } catch {
+        parsedNodes = null;
+      }
+    }
     return {
       ...rule,
       channels,
-      nodes: rule.nodes ? JSON.parse(rule.nodes) : null,
+      nodes: parsedNodes,
       cluster_id: rule.clusterId || null,
     };
   });
@@ -80,7 +88,7 @@ function rulesWithChannels(where, req) {
 function EncryptValuesChannels(req) {
   const { config, type } = req?.body || {};
   if (!config || !type) return null;
-  let value = null;
+  let value;
   try {
     value = typeof config === "string" ? JSON.parse(config) : config;
   } catch {
@@ -113,7 +121,12 @@ function EncryptValuesChannels(req) {
 
 export function DecryptValuesChannels(config, type) {
   if (!config) return {};
-  const parsedConfig = typeof config === "string" ? JSON.parse(config) : config;
+  let parsedConfig;
+  try {
+    parsedConfig = typeof config === "string" ? JSON.parse(config) : config;
+  } catch {
+    return {};
+  }
   let value = { ...parsedConfig };
   switch (type) {
     case "email":
@@ -549,6 +562,10 @@ export async function testRule(req, res) {
 export function deleteRule(req, res) {
   try {
     const id = parseInt(req.params.id, 10);
+    if (!Number.isInteger(id) || id <= 0) {
+      return res.status(400).json({ error: "Invalid alert rule ID" });
+    }
+
     db.delete(alertRuleChannels)
       .where(eq(alertRuleChannels.alertRuleId, id))
       .run();
@@ -647,6 +664,9 @@ export async function updateChannel(req, res) {
   }
   try {
     const id = parseInt(req.params.id, 10);
+    if (!Number.isInteger(id) || id <= 0) {
+      return res.status(400).json({ error: "Invalid channel ID" });
+    }
     const existing = db
       .select()
       .from(alertChannels)
@@ -690,6 +710,10 @@ export async function updateChannel(req, res) {
 export function deleteChannel(req, res) {
   try {
     const id = parseInt(req.params.id, 10);
+    if (!Number.isInteger(id) || id <= 0) {
+      return res.status(400).json({ error: "Invalid channel ID" });
+    }
+
     db.delete(alertRuleChannels)
       .where(eq(alertRuleChannels.alertChannelId, id))
       .run();

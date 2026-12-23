@@ -57,7 +57,25 @@ export default function DashboardFilters({
     );
   }
 
-  if (!visible.length) return null;
+  const hiddenCount = filters.length - visible.length;
+  const hiddenText = `${hiddenCount} hidden`;
+
+  // All filters hidden: an editor still needs the way back to Filter settings.
+  if (!visible.length) {
+    if (!hiddenCount || !canEdit) return null;
+    return (
+      <div className="card" style={{ marginBottom: 12, display: "flex", alignItems: "center", gap: 8, padding: "8px 14px" }}>
+        <span style={{ display: "inline-flex", alignItems: "center", gap: 6, fontWeight: 600, fontSize: "0.875rem" }}>
+          <Icon className="ti ti-filter" style={{ fontSize: "1rem" }} />
+          Chart filters
+        </span>
+        <span style={{ fontSize: "0.75rem", color: "var(--text-muted)" }}>{hiddenText}</span>
+        <Button variant="ghost" size="sm" onClick={onOpenSettings} title="Filter settings: show a hidden filter again" style={{ marginLeft: "auto" }}>
+          <Icon className="ti ti-adjustments" /> Filter settings
+        </Button>
+      </div>
+    );
+  }
 
   // Enter applies from any control. Reaching for a button after typing is the
   // thing people dislike about Apply buttons.
@@ -95,6 +113,7 @@ export default function DashboardFilters({
 
         <span style={{ fontSize: "0.75rem", color: "var(--text-muted)" }}>
           {visible.length}
+          {hiddenCount > 0 && canEdit && ` \u00b7 ${hiddenText}`}
           {needingValue > 0 && (
             <span style={{ color: "var(--color-warning, #d98324)" }}>
               {` \u00b7 ${needingValue} needs a value`}

@@ -1,0 +1,17 @@
+{
+  "id": "signoz-metrics-v4",
+  "version": 1,
+  "provider": "SigNoz",
+  "part": "metrics.samples",
+  "defaultTable": "signoz_metrics.distributed_samples_v4",
+  "fits": "Self-hosted SigNoz with the tables samples_v4 and time_series_v4 (signoz-otel-collector v0.88.8 and later, also the current versions)",
+  "detectColumns": ["metric_name", "fingerprint", "unix_milli", "value", "temporality"],
+  "fields": {
+    "metricName": { "column": "metric_name" },
+    "time": { "column": "unix_milli", "unit": "ms" },
+    "value": { "column": "value" },
+    "seriesId": { "column": "fingerprint" },
+    "temporality": { "column": "temporality" }
+  },
+  "seriesTable": "signoz_metrics.distributed_time_series_v4"
+}

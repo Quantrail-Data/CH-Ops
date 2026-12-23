@@ -13,6 +13,7 @@ import { useLocation } from "react-router-dom";
 import { useTheme } from "../../App.jsx";
 import { Collapsible, CollapsibleTrigger, CollapsibleContent } from "../ui/collapsible.jsx";
 import { Tooltip, TooltipTrigger, TooltipContent, TooltipProvider } from "../ui/tooltip.jsx";
+import { baseRoute } from "../../utils/routeMeta.js";
 
 const CORE_NAV_ITEMS = [
   {
@@ -78,6 +79,20 @@ const CORE_NAV_ITEMS = [
       { id: "logs/error", label: "Error Log" },
       { id: "logs/text", label: "Text Log" },
       { id: "logs/session", label: "Session Log" },
+    ],
+  },
+  {
+    id: "otel",
+    label: "OTel",
+    icon: "ti-topology-star-3",
+    children: [
+      { id: "otel/traces", label: "Traces" },
+      { id: "otel/logs", label: "Logs" },
+      { id: "otel/metrics", label: "Metrics" },
+      { id: "otel/exceptions", label: "Exceptions" },
+      { id: "otel/service-map", label: "Service Map" },
+      { id: "otel/storage", label: "Storage" },
+      { id: "otel/setup", label: "Setup" },
     ],
   },
   {
@@ -157,6 +172,7 @@ const CORE_NAV_ITEMS = [
       { id: "admin/profiles", label: "Storage Profiles" },
       { id: "admin/channels", label: "Notification Channels" },
       { id: "admin/trusted-cas", label: "Trusted CAs" },
+      { id: "admin/otel-sources", label: "OTel Sources" },
       { id: "admin/app-config", label: "App Config" },
       { id: "admin/app-backup", label: "App Data Backup" },
       { id: "admin/api-management", label: "AI API Keys" },
@@ -196,7 +212,7 @@ export default function Sidebar({
       NAV_ITEMS.find(
         (s) =>
           s.id === pathSegment ||
-          s.children?.some((c) => c.id.toLowerCase() === route),
+          s.children?.some((c) => c.id.toLowerCase() === baseRoute(route)),
       )?.id ||
       (pathSegment && NAV_ITEMS.some((s) => s.id === pathSegment)
         ? pathSegment
@@ -303,7 +319,7 @@ export default function Sidebar({
               <CollapsibleContent className="sidebar-children">
                 {section.children.map((item) => {
                   const itemRoute = item.id === "/qurioz" ? item.id.replace("/", "") : item.id;
-                  const isActive = currentRoute === itemRoute;
+                  const isActive = baseRoute(currentRoute) === itemRoute;
                   return (
                     <button
                       type="button"

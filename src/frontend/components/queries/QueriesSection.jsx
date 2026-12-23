@@ -29,7 +29,7 @@ import { Modal } from "../ui/modal.jsx";
 
 // Result names of the fixed SELECT in QueryLogSearch. The SQL dedupe uses this.
 const QUERY_LOG_SELECT_NAMES = [
- "event_time", "type", "query_kind", "query_duration_ms",
+ "query_id", "event_time", "type", "query_kind", "query_duration_ms",
  "read_rows", "read_bytes", "written_rows", "written_bytes",
  "result_rows", "result_bytes", "memory", "exception_code",
  "initial_user", "query_preview",
@@ -934,7 +934,7 @@ function QueryLogSearch({isCN}) {
     setFiltersOpen(false);
     const where = buildWhere(conds, adv.filters);
     searchQ.execute(
-    `SELECT toString(event_time) AS event_time, type, query_kind,
+    `SELECT query_id, toString(event_time) AS event_time, type, query_kind,
     query_duration_ms, read_rows, read_bytes, written_rows, written_bytes,
     result_rows, result_bytes, formatReadableSize(memory_usage) AS memory,
     exception_code, initial_user, substring(query,1,200) AS
@@ -1170,6 +1170,7 @@ function QueryLogSearch({isCN}) {
           columns={[...QUERY_LOG_DISPLAY_COLS, ...extras]}
           emptyMessage="No entries found."
           variant="single"
+          actions={(row) => (row.query_id ? <OpenInMenu queryId={row.query_id} /> : null)}
         />
       )}
     </div>

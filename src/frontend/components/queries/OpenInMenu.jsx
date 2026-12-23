@@ -14,6 +14,8 @@ export const OPEN_IN_DESTINATIONS = [
   { key: "profiler", label: "Query Profiler", icon: "ti-flame", route: "tools/profiler" },
   { key: "pipeline", label: "Processors Profile", icon: "ti-hierarchy-2", route: "tools/pipeline" },
   { key: "metrics", label: "Query Metrics", icon: "ti-chart-line", route: "tools/metrics" },
+  // Looks for the query in the ClickHouse span log, then opens its trace.
+  { key: "trace", label: "Trace", icon: "ti-list-tree", route: "otel/query-trace" },
 ];
 
 // Popover is fixed-position so the table's overflow does not clip it.

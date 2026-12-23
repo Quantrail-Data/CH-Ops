@@ -7,7 +7,7 @@
 // Copyright (C) 2026 Quantrail™ Data Private Limited
 import { Fragment } from "react";
 import Icon from "../common/Icon.jsx";
-import { BREADCRUMB_MAP } from "../../utils/routeMeta.js";
+import { BREADCRUMB_MAP, baseRoute } from "../../utils/routeMeta.js";
 import {
   Breadcrumb as ShadcnBreadcrumb,
   BreadcrumbList,
@@ -17,7 +17,7 @@ import {
 } from "../ui/breadcrumb.jsx";
 
 export default function Breadcrumb({ route }) {
-  const crumbs = BREADCRUMB_MAP[route] || [];
+  const crumbs = BREADCRUMB_MAP[baseRoute(route)] || [];
   return (
     <ShadcnBreadcrumb className="breadcrumb">
       <BreadcrumbList className="tw:flex-nowrap tw:gap-1 tw:text-[length:var(--text-sm)] tw:text-[var(--text-muted)]">

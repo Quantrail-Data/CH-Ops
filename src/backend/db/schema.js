@@ -435,3 +435,49 @@ export const trustedCas = sqliteTable("trusted_ca", {
   createdAt: text("created_at").default(sql`(datetime('now'))`),
   updatedAt: text("updated_at").default(sql`(datetime('now'))`),
 });
+
+// An OTel source: the OTel tables of one CHOps cluster. query_mode is "direct"
+// (read the table as it is) or "cluster" (read a local table on every shard
+// through cluster(ch_cluster_name, ...)).
+export const otelSources = sqliteTable("otel_source", {
+  id: integer("id").primaryKey({ autoIncrement: true }),
+  clusterId: text("cluster_id").notNull(),
+  name: text("name").notNull(),
+  queryMode: text("query_mode").notNull().default("direct"),
+  chClusterName: text("ch_cluster_name"),
+  createdBy: text("created_by"),
+  createdAt: text("created_at").default(sql`(datetime('now'))`),
+  updatedAt: text("updated_at").default(sql`(datetime('now'))`),
+});
+
+// The confirmed mapping of one table of a source. "part" is a key of PARTS in
+// src/backend/otel/model.js. column_types_json keeps the type of each column
+// that the mapping reads, so CHOps can see when the table changes.
+export const otelMappings = sqliteTable("otel_mapping", {
+  id: integer("id").primaryKey({ autoIncrement: true }),
+  sourceId: integer("source_id").notNull(),
+  part: text("part").notNull(),
+  baseMappingId: text("base_mapping_id"),
+  baseMappingVersion: integer("base_mapping_version"),
+  databaseName: text("database_name").notNull(),
+  tableName: text("table_name").notNull(),
+  fieldsJson: text("fields_json").notNull(),
+  columnTypesJson: text("column_types_json").notNull(),
+  confirmedBy: text("confirmed_by"),
+  confirmedAt: text("confirmed_at").default(sql`(datetime('now'))`),
+});
+
+// A saved view of an OTel page (traces, logs or metrics): a name and the URL
+// query of the page. A shared view shows to all users of the cluster.
+export const otelSavedViews = sqliteTable("otel_saved_view", {
+  id: integer("id").primaryKey({ autoIncrement: true }),
+  clusterId: text("cluster_id").notNull(),
+  sourceId: integer("source_id").notNull(),
+  page: text("page").notNull(),
+  name: text("name").notNull(),
+  query: text("query").notNull(),
+  owner: text("owner").notNull(),
+  shared: integer("shared", { mode: "boolean" }).notNull().default(false),
+  createdAt: text("created_at").default(sql`(datetime('now'))`),
+  updatedAt: text("updated_at").default(sql`(datetime('now'))`),
+});

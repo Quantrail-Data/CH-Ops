@@ -178,10 +178,10 @@ All dates and times in CHOps use the 24-hour format, for example `2026-05-13 14:
 
 ## Settings on the App Config page
 
-The **Control panel > App Config** page holds seventeen settings. An admin changes
+The **Control panel > App Config** page holds twenty-five settings. An admin changes
 them there, and they apply at once with no restart.
 
-Seven of these settings also have an environment variable. CHOps uses the
+Fifteen of these settings also have an environment variable. CHOps uses the
 variable when nothing is set on the page.
 
 | Variable | Where it is on the page |
@@ -193,6 +193,14 @@ variable when nothing is set on the page.
 | `EXPORT_WARN_BYTES` | App Config, Exports |
 | `EXPORT_IDLE_TTL_MS` | App Config, Exports |
 | `MAX_RESULT_BYTES` | App Config, Queries |
+| `OTEL_DEFAULT_RANGE_MINUTES` | App Config, OTel: Default time range |
+| `OTEL_MAX_RANGE_HOURS` | App Config, OTel: Longest time range |
+| `OTEL_ROW_LIMIT` | App Config, OTel: Rows in a table |
+| `OTEL_QUERY_TIMEOUT_SECONDS` | App Config, OTel: Query time limit |
+| `OTEL_LIVE_TAILS_PER_CLUSTER` | App Config, OTel: Live tails at a time |
+| `OTEL_LIVE_TAIL_MIN_INTERVAL_SECONDS` | App Config, OTel: Shortest live tail interval |
+| `OTEL_LIVE_TAIL_LINES` | App Config, OTel: Lines for each live tail refresh |
+| `OTEL_SERVICE_MAP_WINDOW_MINUTES` | App Config, OTel: Longest service map window |
 
 The other ten settings have no environment variable: the Schema Studio
 sample rows, the two lockout rules, the session length, the four Kubernetes

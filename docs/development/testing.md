@@ -46,6 +46,7 @@ Most backend tests live in `tests/backend/`. The suite grows over time, so treat
 | AI providers and Qurioz | `aiService-gemini.test.js`, `aiService-claude.test.js`, `aiService-mistral.test.js`, `aiService-ollama.test.js`, `aiService-constructor.test.js`, `aiRouteHelpers.test.js`, `SQLGenerationService.test.js`, `tokenEstimator.test.js`, `apiKeys-ollama-route.test.js` |
 | Exports | `exportFormats.test.js`, `exportStream.test.js`, `exportCompress.test.js`, `exportjobs.test.js`, `sqlExport.test.js` |
 | Kubernetes | `k8sClient.test.js`, `k8sErrors.test.js`, `akocProvider.test.js`, `ockoProvider.test.js`, `k8s-health.test.js`, `k8s-health-alerts.test.js`, `k8s-zone-risks.test.js`, `disk-forecast.test.js` |
+| OTel pages | `otelSources.test.js`, `otelDetect.test.js`, `otelTraces.test.js`, `otelLogs.test.js`, `otelMetrics.test.js`, `otelMetricTypes.test.js`, `otelAnalysis.test.js`, `otelStorage.test.js`, `otelWrite.test.js`, `otelAlertSql.test.js`, `otelSignalCharts.test.js`, `otelSavedViews.test.js`, `otelExpressions.test.js`, `otelErrors.test.js` |
 | SQL parameters and misc | `sqlParams.test.js`, `storage-profile-test-sql.test.js` |
 | Cross-cutting integration and errors | `integration.test.js`, `error-handler.test.js` |
 
@@ -72,6 +73,7 @@ The frontend tests live in `tests/frontend/`. Vitest runs every `*.test.js` and 
 | Administration, users, and auth UX | `admin.test.js`, `user-management.test.jsx`, `api-management.test.jsx`, `app-data-backup.test.jsx`, `force-password-change.test.js`, `idle-timeout.test.js`, `login-carousel.test.js` |
 | Navigation, layout, and search | `sidebar-routing.test.js`, `navbar.test.js`, `global-search.test.js`, `session-log.test.js`, `tooltipHost.test.jsx` |
 | Monitoring, overview, and logs | `playback.test.js`, `heatmaps-logs.test.js`, `overview-charts.test.js`, `overview-live.test.jsx`, `overview-page.test.jsx`, `podLogs.test.js` |
+| OTel pages | `otelLogHelpers.test.js`, `otelTraceHelpers.test.js`, `otelMetricHelpers.test.js`, `otelMapping.test.js`, `otelServiceMap.test.js`, `otelStorageCharts.test.js`, `otelTraceTools.test.js`, `otelCreateAlert.test.jsx`, `otelWritePlan.test.jsx` |
 | Indexes and chart/tree utilities | `indexes.test.js`, `treeChart.test.js` |
 | Backups | `backups.test.js` |
 | Export and share | `export-wizard.test.jsx`, `ExportWizard-resume.test.jsx`, `BookmarkExport.test.jsx`, `ShareDialog.test.jsx`, `shareLink.test.js` |

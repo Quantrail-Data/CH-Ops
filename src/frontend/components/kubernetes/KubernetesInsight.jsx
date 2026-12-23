@@ -7,7 +7,7 @@ import Icon from "../common/Icon.jsx";
 import { SegmentedControl, Button, Input, FormField } from "../ui/index.jsx";
 import Select from "../common/Select.jsx";
 import MultiSelect from "../common/MultiSelect.jsx";
-import yaml from "js-yaml";
+import { dump as dumpYaml } from "js-yaml";
 import { apiFetch, apiFetchText } from "../../utils/api.js";
 import { formatBytes } from "../../utils/exportApi.js";
 import { useToast } from "../layout/Toast.jsx";
@@ -1055,7 +1055,7 @@ function NetworkTab({ data }) {
 function toYaml(value) {
   if (value === null || value === undefined) return "";
   try {
-    return yaml.dump(value, { noRefs: true, lineWidth: 100, sortKeys: false });
+    return dumpYaml(value, { noRefs: true, lineWidth: 100, sortKeys: false });
   } catch {
     // A cyclic or otherwise undumpable object should show something rather than take the panel down.
     return JSON.stringify(value, null, 2);

@@ -54,7 +54,18 @@ function safeCompare(a, b) {
 
 const loginAttempts = new Map();
 
+function pruneLoginAttempts() {
+  const cutoff = Date.now() - getConfig("security.lockoutMs");
+  for (const [key, entry] of loginAttempts) {
+    entry.times = entry.times.filter((t) => t > cutoff);
+    if (entry.times.length === 0) {
+      loginAttempts.delete(key);
+    }
+  }
+}
+
 function checkLockout(username) {
+  pruneLoginAttempts();
   const key = username.toLowerCase().trim();
   const entry = loginAttempts.get(key);
 
@@ -72,6 +83,7 @@ function checkLockout(username) {
 }
 
 function recordFailure(username) {
+  pruneLoginAttempts();
   const key = username.toLowerCase().trim();
 
   if (!loginAttempts.has(key)) {

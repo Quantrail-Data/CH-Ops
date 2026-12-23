@@ -1547,6 +1547,14 @@ input[type="datetime-local"] {
   font-variant-numeric: tabular-nums;
 }
 
+.data-table1 {
+  width: 100%;
+  border-collapse: collapse;
+  font-family: var(--font-data);
+  font-size: var(--text-sm);
+  font-variant-numeric: tabular-nums;
+}
+
 .data-table thead {
   position: sticky;
   top: 0;
@@ -1565,8 +1573,23 @@ input[type="datetime-local"] {
   white-space: nowrap;
 }
 
+.data-table1 th {
+  font-family: var(--font-ui);
+  padding: 9px 14px;
+  text-align: left;
+  font-weight: 700;
+  font-size: var(--text-xs);
+  background: var(--th-bg);
+  color: var(--text-muted);
+  border-bottom: 1px solid var(--border-default);
+  white-space: nowrap;
+}
+
 /* Overview log tables keep an opaque sticky header. */
 .ov-log-table .data-table thead th {
+  background: var(--th-bg);
+}
+.ov-log-table .data-table1 thead th {
   background: var(--th-bg);
 }
 
@@ -1578,6 +1601,12 @@ input[type="datetime-local"] {
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
+  cursor: pointer;
+}
+.data-table1 td {
+  padding: 8px 14px;
+  border-bottom: 1px solid var(--border-default);
+  color: var(--text-primary);
   cursor: pointer;
 }
 
@@ -2341,6 +2370,7 @@ input[type="datetime-local"] {
 .editor-results .data-table th {
   background: var(--th-bg);
 }
+
 
 /* DATETIME
    One field that shows "13 Nov 2026, 10:18:34". It opens a calendar and a
@@ -4762,9 +4792,22 @@ pointer-events: none;
   background: var(--th-bg);
 }
 
+.data-table1 thead th {
+   position: sticky;
+  top: 0;
+  z-index: 2;
+  width:100%;
+  background: var(--th-bg);
+}
+
 /* A spacer row stands in for everything scrolled past. It must contribute
    nothing but height. */
 .data-table tbody tr[aria-hidden="true"] > td {
+  padding: 0;
+  border: 0;
+}
+
+.data-table1 tbody tr[aria-hidden="true"] > td {
   padding: 0;
   border: 0;
 }
@@ -4980,7 +5023,19 @@ select.sql-action-control {
   text-align: center;
 }
 
+.data-table1 th.dt-fs-col,
+.data-table1 td.dt-fs-col {
+  width: 34px;
+  min-width: 34px;
+  padding: 0 4px;
+  text-align: center;
+}
+
 .data-table th.dt-fs-col .data-table-fs-btn {
+  position: static;
+  opacity: 0.55;
+}
+.data-table1 th.dt-fs-col .data-table-fs-btn {
   position: static;
   opacity: 0.55;
 }
@@ -5247,6 +5302,13 @@ select.sql-action-control {
 
 .analyze-line.slow {
   background: var(--danger-subtle, rgba(220, 80, 80, 0.14));
+}
+
+/* React Flow 13 gives a flow a dark background when the page theme is dark.
+   The graphs draw on the page background, so keep it transparent. A flow with
+   colorMode="dark" (the Service Map) keeps its own background. */
+.react-flow:not(.dark) {
+  --xy-background-color: transparent;
 }
 
 .react-flow__handle, .react-flow__handle-top {

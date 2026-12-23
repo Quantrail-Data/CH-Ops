@@ -49,6 +49,9 @@ const FLOW_DELAY_PER_LEVEL = 0.35;
 // scaled down to fit.
 const MAX_IMAGE_SIDE = 3000;
 
+// Space around the graph when it is fitted to the view, per side.
+const FIT_VIEW_PADDING = "4.5%";
+
 function TreeNodeCard({ data }) {
   const className = ["tree-node", `tree-node-${data.tone}`, data.isOnPath ? "is-on-path" : ""].join(" ");
   return (
@@ -186,7 +189,7 @@ function TreeGraphInner({ tree, fileName, emptyMessage }) {
   // Fit the whole tree when the tree or the fullscreen mode changes.
   useEffect(() => {
     // maxZoom keeps a small tree at a normal size.
-    const timer = setTimeout(() => fitView({ padding: 0.1, maxZoom: 1.2 }), 50);
+    const timer = setTimeout(() => fitView({ padding: FIT_VIEW_PADDING, maxZoom: 1.2 }), 50);
     return () => clearTimeout(timer);
   }, [tree, isFullscreen, fitView]);
 

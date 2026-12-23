@@ -120,7 +120,71 @@ export const CONFIG = {
     min: 0,
     max: 1,
   },
+
+  // Limits of the OTel pages. A value above warnAbove can slow down the
+  // cluster, so the admin must confirm it (see putAppConfig).
+  'otel.defaultRangeMinutes': {
+    env: 'OTEL_DEFAULT_RANGE_MINUTES',
+    def: 60,
+    min: 5,
+    max: 90 * 24 * 60,
+    warnAbove: 24 * 60,
+  },
+  'otel.maxRangeHours': {
+    env: 'OTEL_MAX_RANGE_HOURS',
+    def: 7 * 24,
+    min: 1,
+    max: 90 * 24,
+    warnAbove: 7 * 24,
+  },
+  'otel.rowLimit': {
+    env: 'OTEL_ROW_LIMIT',
+    def: 1000,
+    min: 100,
+    max: 100000,
+    warnAbove: 10000,
+  },
+  'otel.queryTimeoutSeconds': {
+    env: 'OTEL_QUERY_TIMEOUT_SECONDS',
+    def: 30,
+    min: 5,
+    max: 600,
+    warnAbove: 120,
+  },
+  'otel.liveTailsPerCluster': {
+    env: 'OTEL_LIVE_TAILS_PER_CLUSTER',
+    def: 10,
+    min: 1,
+    max: 100,
+    warnAbove: 25,
+  },
+  'otel.liveTailMinIntervalSeconds': {
+    env: 'OTEL_LIVE_TAIL_MIN_INTERVAL_SECONDS',
+    def: 5,
+    min: 5,
+    max: 60,
+  },
+  'otel.liveTailLines': {
+    env: 'OTEL_LIVE_TAIL_LINES',
+    def: 500,
+    min: 100,
+    max: 2000,
+    warnAbove: 1000,
+  },
+  'otel.serviceMapWindowMinutes': {
+    env: 'OTEL_SERVICE_MAP_WINDOW_MINUTES',
+    def: 60,
+    min: 5,
+    max: 6 * 60,
+    warnAbove: 60,
+  },
 };
+
+// True when a value is above the safe value of its setting.
+export function needsConfirmation(key, value) {
+  const spec = CONFIG[key];
+  return Boolean(spec?.warnAbove) && Number(value) > spec.warnAbove;
+}
 
 
 let cache = null;
@@ -128,11 +192,10 @@ let cache = null;
 function loadAll() {
   const out = {};
 
-  let rows = [];
+  let rows;
   try {
     rows = db.select().from(appSettings).where(eq(appSettings.category, CATEGORY)).all();
   } catch {
-
     rows = [];
   }
 

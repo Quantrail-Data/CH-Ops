@@ -1,0 +1,21 @@
+{
+  "id": "signoz-logs-v2",
+  "version": 1,
+  "provider": "SigNoz",
+  "part": "logs",
+  "defaultTable": "signoz_logs.distributed_logs_v2",
+  "fits": "Self-hosted SigNoz v0.53.0 and later (signoz-otel-collector v0.102.5 and later)",
+  "detectColumns": ["timestamp", "body", "severity_text", "ts_bucket_start", "attributes_string", "resources_string"],
+  "fields": {
+    "time": { "column": "timestamp", "unit": "ns" },
+    "body": { "column": "body" },
+    "service": { "anyOf": [{ "column": "resource", "key": "service.name" }, { "column": "resources_string", "key": "service.name" }] },
+    "severityText": { "column": "severity_text" },
+    "severityNumber": { "column": "severity_number" },
+    "traceId": { "column": "trace_id" },
+    "spanId": { "column": "span_id" },
+    "attributes": { "columns": ["attributes_string", "attributes_number", "attributes_bool"] },
+    "resource": { "anyOf": [{ "column": "resource" }, { "column": "resources_string" }] }
+  },
+  "timeBucket": { "column": "ts_bucket_start", "seconds": 1800 }
+}

@@ -163,7 +163,7 @@ export async function evaluateRule(rule, allNodes, now) {
   const previousStatus = rule.lastState; // 'ok' | 'firing' | 'error' | null
   const breachRunsRequired = rule.breachRunsRequired || 1;
 
-  let selectedNodes = null;
+  let selectedNodes;
   try {
     selectedNodes = rule.nodes ? JSON.parse(rule.nodes) : null;
   } catch {

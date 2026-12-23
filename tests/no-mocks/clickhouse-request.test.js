@@ -250,3 +250,41 @@ describe("executeQuery: nothing changes for existing callers", () => {
     expect(calls[0].opts.body).not.toContain("FORMAT");
   });
 });
+
+describe("executeQuery: the traceparent header", () => {
+  const SETTING = "opentelemetry_start_trace_probability";
+  const lastTraceparent = () => calls[calls.length - 1].opts.headers.traceparent;
+
+  test("is sent when the query turns tracing on", async () => {
+    await executeQuery({ ...NODE, sql: `SELECT 1 SETTINGS ${SETTING} = 1` });
+    expect(lastTraceparent()).toMatch(/^00-[0-9a-f]{32}-[0-9a-f]{16}-01$/);
+  });
+
+  test("has a new trace id for each query", async () => {
+    await executeQuery({ ...NODE, sql: `SELECT 1 SETTINGS ${SETTING} = 1` });
+    const firstHeader = lastTraceparent();
+    await executeQuery({ ...NODE, sql: `SELECT 1 SETTINGS ${SETTING} = 1` });
+    expect(lastTraceparent()).not.toBe(firstHeader);
+  });
+
+  test("is not sent for other queries or for the value 0", async () => {
+    await executeQuery({ ...NODE, sql: "SELECT 1" });
+    expect(lastTraceparent()).toBeUndefined();
+    await executeQuery({ ...NODE, sql: `SELECT 1 SETTINGS ${SETTING} = 0` });
+    expect(lastTraceparent()).toBeUndefined();
+  });
+
+  test("follows the probability for a value between 0 and 1", async () => {
+    const realRandom = Math.random;
+    try {
+      Math.random = () => 0.2;
+      await executeQuery({ ...NODE, sql: `SELECT 1 SETTINGS ${SETTING} = 0.25` });
+      expect(lastTraceparent()).toBeDefined();
+      Math.random = () => 0.3;
+      await executeQuery({ ...NODE, sql: `SELECT 1 SETTINGS ${SETTING} = 0.25` });
+      expect(lastTraceparent()).toBeUndefined();
+    } finally {
+      Math.random = realRandom;
+    }
+  });
+});

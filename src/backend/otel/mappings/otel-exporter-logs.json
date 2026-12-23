@@ -1,0 +1,20 @@
+{
+  "id": "otel-exporter-logs",
+  "version": 1,
+  "provider": "OpenTelemetry Collector exporter",
+  "part": "logs",
+  "defaultTable": "otel_logs",
+  "fits": "Tables made by opentelemetry-collector-contrib v0.111.0 and later, before and after the new logs table of v0.151.0",
+  "detectColumns": ["Timestamp", "Body", "SeverityText", "ServiceName", "LogAttributes"],
+  "fields": {
+    "time": { "column": "Timestamp", "unit": "auto" },
+    "body": { "column": "Body" },
+    "service": { "column": "ServiceName" },
+    "severityText": { "column": "SeverityText" },
+    "severityNumber": { "column": "SeverityNumber" },
+    "traceId": { "column": "TraceId" },
+    "spanId": { "column": "SpanId" },
+    "attributes": { "column": "LogAttributes" },
+    "resource": { "column": "ResourceAttributes" }
+  }
+}

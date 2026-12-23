@@ -1,0 +1,22 @@
+{
+  "id": "clickhouse-span-log",
+  "version": 1,
+  "provider": "ClickHouse span log",
+  "part": "traces",
+  "defaultTable": "system.opentelemetry_span_log",
+  "fits": "system.opentelemetry_span_log of ClickHouse. Older servers have finish_date and no status columns",
+  "detectColumns": ["trace_id", "span_id", "parent_span_id", "operation_name", "start_time_us", "finish_time_us"],
+  "fields": {
+    "traceId": { "column": "trace_id" },
+    "spanId": { "column": "span_id" },
+    "parentSpanId": { "column": "parent_span_id" },
+    "name": { "column": "operation_name" },
+    "service": { "anyOf": [{ "column": "hostname" }, { "constant": "clickhouse" }] },
+    "startTime": { "column": "start_time_us", "unit": "us" },
+    "duration": { "start": "start_time_us", "end": "finish_time_us", "unit": "us" },
+    "kind": { "column": "kind" },
+    "statusCode": { "column": "status_code" },
+    "statusMessage": { "column": "status_message" },
+    "attributes": { "column": "attribute" }
+  }
+}

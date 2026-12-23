@@ -100,7 +100,7 @@ async function checkCluster(config, now) {
 
 // Returns the channels of the cluster with decrypted secrets. It skips disabled channels.
 function loadChannels(config) {
-  let channelIds = [];
+  let channelIds;
   try {
     channelIds = JSON.parse(config.channelsJson || "[]");
   } catch {

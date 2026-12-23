@@ -6,6 +6,7 @@
 import { describe, it, expect } from 'vitest';
 import {
   isReadOnlySql, isDataQuery, analyzeSql, leadingKeyword, classifyStatement, READ_ONLY_LEADERS,
+  traceProbability,
 } from '../../src/shared/sqlClassify.js';
 
 describe('sqlClassify: read-only leaders', () => {
@@ -136,5 +137,37 @@ describe('sqlClassify: bounded input (loop-bound-injection hardening)', () => {
     const start = Date.now();
     leadingKeyword(huge);
     expect(Date.now() - start).toBeLessThan(2000);
+  });
+});
+
+describe('traceProbability', () => {
+  const NAME = 'opentelemetry_start_trace_probability';
+
+  it('reads the value from the SETTINGS of the query', () => {
+    expect(traceProbability(`SELECT 1 SETTINGS ${NAME} = 1`)).toBe(1);
+    expect(traceProbability(`SELECT 1 settings max_threads=1, ${NAME}=0.25;`)).toBe(0.25);
+    expect(traceProbability(`SELECT 1 SETTINGS ${NAME} = .5`)).toBe(0.5);
+    expect(traceProbability(`SELECT 'it''s' SETTINGS ${NAME} = 1 -- note`)).toBe(1);
+    expect(traceProbability(`SELECT 1 SETTINGS ${NAME} = 5`)).toBe(1);
+  });
+
+  it('is 0 when the query does not set it', () => {
+    expect(traceProbability('SELECT 1')).toBe(0);
+    expect(traceProbability(null)).toBe(0);
+    expect(traceProbability(`SELECT 1 SETTINGS ${NAME} = 0`)).toBe(0);
+    expect(traceProbability(`SELECT ${NAME} = 1 FROM t`)).toBe(0);
+  });
+
+  it('ignores the name in comments, strings and quoted names', () => {
+    expect(traceProbability(`SELECT 1 -- SETTINGS ${NAME} = 1`)).toBe(0);
+    expect(traceProbability(`SELECT 1 /* SETTINGS ${NAME} = 1 */`)).toBe(0);
+    expect(traceProbability(`SELECT 'it''s SETTINGS ${NAME} = 1'`)).toBe(0);
+    expect(traceProbability(`SELECT 1 AS "SETTINGS ${NAME} = 1"`)).toBe(0);
+  });
+
+  it('completes quickly on very long SQL', () => {
+    const start = Date.now();
+    for (const part of ['/*', "'", '"\'', 'SETTINGS ', '--']) traceProbability(NAME + part.repeat(1_000_000));
+    expect(Date.now() - start).toBeLessThan(5000);
   });
 });

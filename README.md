@@ -15,7 +15,7 @@ If CHOps saves you time, please star this repository. It helps.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset=".github/images/tour-dark.gif">
-  <img width="1200" alt="A tour of CHOps: login, home, cluster overview, daily summary, queries, a custom dashboard, tables and parts, merges, queues, processors profile, memory allocator, Qurioz, RBAC, alert rules and user management" src=".github/images/tour-light.gif">
+  <img width="1200" alt="A tour of CHOps: login, home, cluster overview, daily summary, queries, a custom dashboard, tables and parts, merges, queues, OTel traces, a trace waterfall, OTel logs, the service map, processors profile, memory allocator, Qurioz, RBAC, alert rules and user management" src=".github/images/tour-light.gif">
 </picture>
 
 </div>
@@ -75,7 +75,7 @@ CHOps is built on [Bun](https://bun.sh), with a React frontend and an Express ba
 
 ## Feature Overview
 
-CHOps groups its features into ten sidebar sections. Each item below is a page or a toolset. The list here is short, and the [full documentation](https://ch-ops.io/docs) covers every feature in depth.
+CHOps groups its features into eleven sidebar sections. Each item below is a page or a toolset. The list here is short, and the [full documentation](https://ch-ops.io/docs) covers every feature in depth.
 
 A global page search is available everywhere. Open it from the navbar Search button, the floating bubble, or Ctrl/Cmd+K, then type a page name, a feature, a heading, or on-page text to jump straight there.
 
@@ -91,6 +91,8 @@ SQL Tools also has an interactive flame-graph query profiler, a processors profi
 
 **Logs**: crash, error, text, and session log viewers with calendar heatmaps and filtered search.
 
+**OTel**: read the OpenTelemetry traces, logs and metrics that are already in ClickHouse&reg;, from the OpenTelemetry Collector exporter, SigNoz, ClickStack or the ClickHouse&reg; span log. Search spans and open a trace as a waterfall with its critical path, search logs and follow them live, chart metrics with percentiles, group exceptions, see a service map, and compare slow and fast spans. The Storage page shows what the OTel tables cost on disk, and the Setup page creates the tables and a collector config. CHOps never changes a table without your own ClickHouse&reg; user and a confirmation.
+
 **Monitoring**: many system charts, a DVR-style playback mode to replay historical metrics frame by frame, and a memory allocator view.
 
 **Custom Alerts**: SQL-based alert rules with threshold evaluation and a live firing-alert marquee. A rule keeps a separate state for each node. Notification channels send to email, Slack, Google Chat, Microsoft Teams, or PagerDuty.
@@ -99,7 +101,7 @@ SQL Tools also has an interactive flame-graph query profiler, a processors profi
 
 **Backups**: BACKUP and RESTORE to S3-compatible, Google Cloud, or Azure Blob storage, backup discovery, and storage profile management.
 
-**Control panel**: CHOps user management with four roles, system email settings, multi-cluster configuration, storage profiles, notification channels, trusted certificate authorities, runtime settings (App Config), application-data backup, and AI provider key management.
+**Control panel**: CHOps user management with four roles, system email settings, multi-cluster configuration, storage profiles, OTel sources, notification channels, trusted certificate authorities, runtime settings (App Config), application-data backup, and AI provider key management.
 
 ---
 
@@ -124,6 +126,14 @@ A custom dashboard. Each chart is one SQL query:
 <tr>
 <td width="50%" valign="top"><picture><source media="(prefers-color-scheme: dark)" srcset=".github/images/queries-dark.png"><img alt="Queries" src=".github/images/queries-light.png"></picture><br><b>Queries</b></td>
 <td width="50%" valign="top"><picture><source media="(prefers-color-scheme: dark)" srcset=".github/images/tables-and-parts-dark.png"><img alt="Tables and Parts" src=".github/images/tables-and-parts-light.png"></picture><br><b>Tables and Parts</b></td>
+</tr>
+<tr>
+<td width="50%" valign="top"><picture><source media="(prefers-color-scheme: dark)" srcset=".github/images/otel-traces-dark.png"><img alt="OTel traces: rate, errors and duration of each service" src=".github/images/otel-traces-light.png"></picture><br><b>OTel Traces</b></td>
+<td width="50%" valign="top"><picture><source media="(prefers-color-scheme: dark)" srcset=".github/images/otel-trace-dark.png"><img alt="A trace as a waterfall of its spans" src=".github/images/otel-trace-light.png"></picture><br><b>A trace as a waterfall</b></td>
+</tr>
+<tr>
+<td width="50%" valign="top"><picture><source media="(prefers-color-scheme: dark)" srcset=".github/images/otel-logs-dark.png"><img alt="OTel logs with a histogram by severity" src=".github/images/otel-logs-light.png"></picture><br><b>OTel Logs</b></td>
+<td width="50%" valign="top"><picture><source media="(prefers-color-scheme: dark)" srcset=".github/images/otel-service-map-dark.png"><img alt="The service map of the OTel traces" src=".github/images/otel-service-map-light.png"></picture><br><b>Service Map</b></td>
 </tr>
 <tr>
 <td width="50%" valign="top"><picture><source media="(prefers-color-scheme: dark)" srcset=".github/images/replication-queue-dark.png"><img alt="Replication queue" src=".github/images/replication-queue-light.png"></picture><br><b>Replication queue</b></td>
@@ -163,6 +173,7 @@ The same documentation is in the app: click the book icon in the top bar, or ope
 | Custom Dashboards | [Custom Dashboards](docs/guide/dashboards.md), [Dashboard Filters](docs/guide/dashboard-filters.md) |
 | Monitoring | [Monitoring Dashboards](docs/guide/monitoring.md), [Memory Allocator](docs/guide/memory-allocator.md) |
 | Logs | [Logs](docs/guide/logs.md) |
+| OTel | [OTel](docs/guide/otel.md) |
 | Schema Tools | [Schema Visualizer](docs/guide/schema-visualizer.md), [Indexes and Projections](docs/guide/indexes.md) |
 | Custom Alerts | [Alerting](docs/guide/alerting.md) |
 | DB RBAC | [Database RBAC](docs/guide/rbac.md) |
