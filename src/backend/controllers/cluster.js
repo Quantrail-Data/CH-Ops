@@ -15,6 +15,7 @@ import {
   removeTemplateRulesForCluster,
 } from "../services/alertTemplates.js";
 import { log } from "../services/logger.js";
+import { deleteOtelSourcesOfCluster } from "../services/otelSources.js";
 
 export function listClusters(req, res) {
   res.json(getAllClusters().map(maskClusterPasswords));
@@ -277,6 +278,11 @@ export function deleteCluster(req, res) {
       log.error("Could not remove the alert template rules", {
         error: error.message,
       });
+    }
+    try {
+      deleteOtelSourcesOfCluster(req.params.id);
+    } catch (error) {
+      log.error("Could not remove the OTel sources", { error: error.message });
     }
     res.json({ deleted: true });
   } catch (error) {

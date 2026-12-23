@@ -831,7 +831,7 @@ export function getHealthAlertConfig(req, res) {
     .where(eq(k8sHealthAlertConfigs.clusterId, req.params.clusterId))
     .get();
 
-  let channelIds = [];
+  let channelIds;
   try {
     channelIds = JSON.parse(config?.channelsJson || "[]");
   } catch {

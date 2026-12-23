@@ -2512,7 +2512,7 @@ export default function ChartBuilder({ editChart, onEditDone }) {
       offscreenInst.resize();
 
       const finish = () => {
-        let dataURL = null;
+        let dataURL;
         try {
           dataURL = offscreenInst.getDataURL({
             type: "png",

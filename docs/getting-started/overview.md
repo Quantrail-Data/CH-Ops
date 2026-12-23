@@ -9,6 +9,7 @@ CHOps brings the daily work of running ClickHouse&reg; into one place, so you ca
 - **Run SQL queries** in a built-in editor. The editor has autocomplete, syntax highlighting, and visual diagrams of the query plan.
 - **Monitor your cluster** with real-time charts for CPU, memory, disk, network, queries, and more.
 - **Build custom dashboards.** Make your own charts and arrange them with drag-and-drop.
+- **Read OpenTelemetry data.** Search the traces, logs and metrics that your OpenTelemetry Collector, SigNoz or ClickStack writes to ClickHouse&reg;. See [OTel](../guide/otel.md).
 - **Set alerts** as SQL rules. CHOps tells you when a threshold is crossed, by email, Slack, Google Chat, Microsoft Teams, or PagerDuty.
 - **Manage access control.** Make and change ClickHouse&reg; users, roles, and settings profiles in a visual interface.
 - **Handle backups.** Back up and restore databases to and from S3 storage.

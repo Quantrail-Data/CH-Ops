@@ -88,7 +88,7 @@ function rulesWithChannels(where, req) {
 function EncryptValuesChannels(req) {
   const { config, type } = req?.body || {};
   if (!config || !type) return null;
-  let value = null;
+  let value;
   try {
     value = typeof config === "string" ? JSON.parse(config) : config;
   } catch {

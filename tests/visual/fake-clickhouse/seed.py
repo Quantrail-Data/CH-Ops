@@ -11,6 +11,7 @@ All values come from a hash of the row number, so the same data set always gives
 the same data.
 """
 
+from seed_otel import seed_otel
 import re
 
 # Names used in the data.
@@ -425,6 +426,7 @@ def seed(connection, dataset, anchor):
         fill_table(connection, f"system.{table}", columns, frame, rules.get(table, {}), names)
 
     seed_virtual_tables(connection, dataset, names, rules, anchor)
+    seed_otel(connection, dataset, anchor, names["hosts"])
 
     # system.metrics and system.events are live values in chdb, so they change
     # on every call. A fixed copy keeps the recorded answers the same.
@@ -521,6 +523,10 @@ def seed_virtual_tables(connection, dataset, names, rules, anchor):
 SNAPSHOT_TABLES = ["metrics", "events"]
 
 
+# Made by seed_otel.py. chdb has no span log of its own.
+OTEL_SEED_TABLES = ["opentelemetry_span_log"]
+
+
 def seeded_table_names(dataset):
     counts = SEED_TABLES_STRESS if dataset == "stress" else SEED_TABLES_NORMAL
-    return list(counts.keys()) + SNAPSHOT_TABLES
+    return list(counts.keys()) + SNAPSHOT_TABLES + OTEL_SEED_TABLES

@@ -153,3 +153,19 @@ export function isDataQuery(sql) {
   if (st.length === 0) return false;
   return READ_ONLY_LEADERS.has(leadingKeyword(st[0]));
 }
+
+const QUOTED_TEXT = /'(?:\\.|[^'\\])*'|"(?:\\.|[^"\\])*"|`(?:\\.|[^`\\])*`/g;
+const TRACE_SETTING = /\bopentelemetry_start_trace_probability\s*=\s*(\d*\.?\d+)/;
+
+// The value of opentelemetry_start_trace_probability in the SETTINGS of a
+// query, from 0 to 1. It is 0 when the query does not set it. The name does
+// not count inside a comment, a string or a quoted name.
+export function traceProbability(sql) {
+  if (!String(sql || "").includes("opentelemetry_start_trace_probability")) return 0;
+  const sqlWithoutComments = splitTopLevel(sql).join(" ; ");
+  const plainSql = sqlWithoutComments.replace(QUOTED_TEXT, " ");
+  const settingsStart = plainSql.search(/\bSETTINGS\b/i);
+  if (settingsStart === -1) return 0;
+  const match = TRACE_SETTING.exec(plainSql.slice(settingsStart));
+  return match ? Math.min(Number(match[1]), 1) : 0;
+}

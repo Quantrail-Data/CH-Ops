@@ -10,6 +10,12 @@ function clickButton(text) {
   return async (page) => page.getByRole("button", { name: text, exact: false }).first().click();
 }
 
+// seed.py and seed_otel.py make the same ids each time, from fixed numbers.
+// A query of the normal data set with rows in processors_profile_log.
+export const PROFILED_QUERY_ID = "51599acb165f5cd02e16e5131b478a8b";
+// A checkout trace of the normal data set with 11 spans, 800 ms long.
+export const SLOW_TRACE_ID = "0b191853ec8d82709363658bf180ab03";
+
 export const PAGES = [
   {
     name: "home",
@@ -38,14 +44,20 @@ export const PAGES = [
   { name: "sql-editor", route: "editor/query" },
   { name: "query-profiler", route: "tools/profiler", tabs: true },
   { name: "processors-profile", route: "tools/pipeline", tabs: true },
+  // One query that has rows in processors_profile_log, so the heatmap has colors.
+  { name: "processors-profile-heatmap", route: `tools/pipeline?qid=${PROFILED_QUERY_ID}` },
   { name: "query-metrics", route: "tools/metrics", tabs: true },
   { name: "schema-studio", route: "tools/schema-studio", tabs: true },
   { name: "qurioz", route: "tools/qurioz" },
+  // The chat that lib/backend-setup.js makes with the fake AI provider.
+  { name: "qurioz-chat", route: "qurioz/1" },
   { name: "crash-log", route: "logs/crash", tabs: true },
   { name: "error-log", route: "logs/error", tabs: true },
   { name: "text-log", route: "logs/text", tabs: true },
   { name: "session-log", route: "logs/session", tabs: true },
   { name: "system-dashboards", route: "monitoring/dashboards", tabs: true },
+  // The first tab with its charts. The page loads them only after a click.
+  { name: "system-dashboards-charts", route: "monitoring/dashboards", steps: [{ name: "loaded", action: clickButton("Load Charts") }] },
   { name: "playback", route: "monitoring/playback" },
   { name: "memory-allocator", route: "monitoring/allocator", tabs: true },
   { name: "alert-rules", route: "alerting/rules", steps: [{ name: "new rule", action: clickButton("New Rule") }] },
@@ -72,4 +84,13 @@ export const PAGES = [
   { name: "notification-channels", route: "admin/channels" },
   { name: "trusted-cas", route: "admin/trusted-cas" },
   { name: "app-config", route: "admin/app-config", tabs: true },
+  { name: "otel-sources", route: "admin/otel-sources" },
+  { name: "otel-traces", route: "otel/traces" },
+  { name: "otel-trace", route: `otel/traces/${SLOW_TRACE_ID}` },
+  { name: "otel-logs", route: "otel/logs" },
+  { name: "otel-metrics", route: "otel/metrics" },
+  { name: "otel-exceptions", route: "otel/exceptions" },
+  { name: "otel-service-map", route: "otel/service-map" },
+  { name: "otel-storage", route: "otel/storage" },
+  { name: "otel-setup", route: "otel/setup" },
 ];

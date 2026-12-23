@@ -8,6 +8,7 @@ import { SegmentedControl, Input, Button, Notice } from "../ui/index.jsx";
 import Select from "../common/Select.jsx";
 import { apiFetch } from "../../utils/api.js";
 import { useToast } from "../layout/Toast.jsx";
+import ConfirmModal from "../layout/ConfirmModal.jsx";
 import { useAuth } from "../../App.jsx";
 
 const GB = 1024 * 1024 * 1024;
@@ -20,6 +21,7 @@ const TABS = [
   { id: "security", label: "Security" },
   { id: "k8s", label: "Kubernetes" },
   { id: "rbac", label: "DB RBAC" },
+  { id: "otel", label: "OTel" },
 ];
 
 const FIELDS = {
@@ -127,6 +129,55 @@ const FIELDS = {
     kind: "onOff",
     help: "The ClickHouse server option settings_constraints_replace_previous. It is on by default in ClickHouse.",
   },
+
+  "otel.defaultRangeMinutes": {
+    label: "Default time range",
+    unit: "minutes",
+    scale: 1,
+    help: "The time range of an OTel page when the user has not chosen one.",
+  },
+  "otel.maxRangeHours": {
+    label: "Longest time range",
+    unit: "hours",
+    scale: 1,
+    help: "Users cannot query a longer range. Long ranges read much more data.",
+  },
+  "otel.rowLimit": {
+    label: "Rows in a table",
+    unit: "rows",
+    scale: 1,
+    help: "The most rows an OTel table on a page shows.",
+  },
+  "otel.queryTimeoutSeconds": {
+    label: "Query time limit",
+    unit: "seconds",
+    scale: 1,
+    help: "ClickHouse stops an OTel query that runs longer (max_execution_time).",
+  },
+  "otel.liveTailsPerCluster": {
+    label: "Live tails at a time",
+    unit: "",
+    scale: 1,
+    help: "For each cluster. Each live tail sends a query every few seconds.",
+  },
+  "otel.liveTailMinIntervalSeconds": {
+    label: "Shortest live tail interval",
+    unit: "seconds",
+    scale: 1,
+    help: "Users cannot refresh a live tail more often. It cannot be shorter than 5 seconds.",
+  },
+  "otel.liveTailLines": {
+    label: "Lines for each live tail refresh",
+    unit: "lines",
+    scale: 1,
+    help: "More lines than this in one refresh show a message to add a filter.",
+  },
+  "otel.serviceMapWindowMinutes": {
+    label: "Longest service map window",
+    unit: "minutes",
+    scale: 1,
+    help: "The service map joins spans to their parents in this window.",
+  },
 };
 
 // The text in the input box for a stored value.
@@ -147,8 +198,13 @@ function rangeText(row, field) {
   if (field.kind === "text") return `default "${row.default}"`;
   if (field.kind === "onOff") return `default ${row.default === 1 ? "on" : "off"}`;
   const unit = field.unit ? ` ${field.unit}` : "";
-  return `${Math.round(row.min / field.scale)} to ${Math.round(row.max / field.scale)}${unit}`;
+  const range = `${Math.round(row.min / field.scale)} to ${Math.round(row.max / field.scale)}${unit}`;
+  return row.warnAbove ? `${range} \u00b7 warning above ${Math.round(row.warnAbove / field.scale)}${unit}` : range;
 }
+
+const SLOW_DOWN_WARNING =
+  "This value lets users run heavier queries on your ClickHouse. Large time ranges, high row limits and long time " +
+  "limits can slow down the cluster for everyone, including the applications that write to it.";
 
 export default function AppConfig() {
   const toast = useToast();
@@ -157,6 +213,7 @@ export default function AppConfig() {
   const [edits, setEdits] = useState({});
   const [loading, setLoading] = useState(true);
   const [busy, setBusy] = useState(null);
+  const [confirming, setConfirming] = useState(null);
 
   const { auth } = useAuth();
 
@@ -181,7 +238,9 @@ export default function AppConfig() {
     }
   }
 
-  async function save(row) {
+  // A value above the safe value of a setting needs confirmation: the server
+  // answers 409 first, and the page asks the admin.
+  async function save(row, confirmed = false) {
     const field = FIELDS[row.key];
     const typed = edits[row.key];
     if (typed === undefined || typed === "") return;
@@ -191,13 +250,14 @@ export default function AppConfig() {
       setRows(
         await apiFetch("/api/app-config", {
           method: "PUT",
-          body: JSON.stringify({ key: row.key, value: valueToSave(typed, field) }),
+          body: JSON.stringify({ key: row.key, value: valueToSave(typed, field), confirmed }),
         }),
       );
       setEdits((p) => ({ ...p, [row.key]: undefined }));
       toast.success("Saved.");
     } catch (err) {
-      toast.error(err.message);
+      if (err.status === 409 && err.data?.needsConfirmation) setConfirming(row);
+      else toast.error(err.message);
     } finally {
       setBusy(null);
     }
@@ -382,6 +442,21 @@ export default function AppConfig() {
             );
           })}
       </div>
+
+      {confirming && (
+        <ConfirmModal
+          title={`Save a high value for ${FIELDS[confirming.key].label}?`}
+          message={SLOW_DOWN_WARNING}
+          confirmText="Save anyway"
+          danger
+          onConfirm={() => {
+            const row = confirming;
+            setConfirming(null);
+            save(row, true);
+          }}
+          onCancel={() => setConfirming(null)}
+        />
+      )}
     </div>
   );
 }

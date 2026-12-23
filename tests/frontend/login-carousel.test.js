@@ -18,6 +18,8 @@ describe('Login carousel: reflects the current app state', () => {
     expect(arr).toContain('Ask Qurioz.'); // Qurioz AI
     expect(arr).toContain('Qurioz AI turns plain questions');
     expect(arr).toContain('Schema Studio walks you through'); // Schema Studio
+    expect(arr).toContain('Traces, Logs and Metrics.'); // OTel
+    expect(arr).toContain('waterfall with its critical path');
   });
 
   it('lists the supported alert notification channels', () => {

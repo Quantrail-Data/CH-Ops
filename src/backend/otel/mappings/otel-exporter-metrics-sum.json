@@ -1,0 +1,21 @@
+{
+  "id": "otel-exporter-metrics-sum",
+  "version": 1,
+  "provider": "OpenTelemetry Collector exporter",
+  "part": "metrics.sum",
+  "defaultTable": "otel_metrics_sum",
+  "fits": "Tables made by opentelemetry-collector-contrib v0.111.0 and later. TimeUnix is DateTime64(9) before v0.157.0 and DateTime from v0.157.0",
+  "detectColumns": ["MetricName", "TimeUnix", "Value", "Attributes", "IsMonotonic"],
+  "fields": {
+    "metricName": { "column": "MetricName" },
+    "time": { "column": "TimeUnix", "unit": "auto" },
+    "value": { "column": "Value" },
+    "isMonotonic": { "column": "IsMonotonic" },
+    "temporality": { "column": "AggregationTemporality" },
+    "service": { "column": "ServiceName" },
+    "attributes": { "column": "Attributes" },
+    "resource": { "column": "ResourceAttributes" },
+    "unit": { "column": "MetricUnit" },
+    "description": { "column": "MetricDescription" }
+  }
+}

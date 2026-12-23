@@ -3,12 +3,7 @@
 // Contributors - Kathir Moorthy, Kathirdhasan, Praveen kumar
 // Copyright (C) 2026 Quantrail™ Data Private Limited
 
-import {
-  useState,
-  useEffect,
-  useRef,
-  useMemo,
-} from "react";
+import { useState, useEffect, useRef, useMemo } from "react";
 import { createPortal } from "react-dom";
 import { useVirtualizer } from "@tanstack/react-virtual";
 import Icon from "../common/Icon.jsx";
@@ -216,80 +211,81 @@ function ComplexCellModal({ columnName, value, onClose }) {
   }
 
   return (
-    <Modal onClose={onClose} overlayStyle={{ zIndex: 1000 }} style={{ maxWidth: 900, width: "95%" }}>
-        <div
+    <Modal
+      onClose={onClose}
+      overlayStyle={{ zIndex: 1000 }}
+      style={{ maxWidth: 900, width: "95%" }}
+    >
+      <div
+        style={{
+          display: "flex",
+          justifyContent: "space-between",
+          alignItems: "center",
+          marginBottom: 14,
+          gap: 8,
+        }}
+      >
+        <h3
           style={{
+            fontSize: "0.9375rem",
+            fontWeight: 700,
             display: "flex",
-            justifyContent: "space-between",
             alignItems: "center",
-            marginBottom: 14,
             gap: 8,
+            minWidth: 0,
           }}
         >
-          <h3
+          <Icon
+            className="ti ti-braces"
+            style={{ color: "var(--accent)" }}
+          ></Icon>
+          <span
             style={{
-              fontSize: "0.9375rem",
-              fontWeight: 700,
-              display: "flex",
-              alignItems: "center",
-              gap: 8,
-              minWidth: 0,
+              overflow: "hidden",
+              textOverflow: "ellipsis",
+              whiteSpace: "nowrap",
             }}
           >
+            {columnName}
+          </span>
+          <span
+            style={{
+              color: "var(--text-muted)",
+              fontWeight: 500,
+              fontSize: "0.8125rem",
+              flexShrink: 0,
+            }}
+          >
+            · {shapeLabel(value)}
+          </span>
+        </h3>
+
+        <div style={{ display: "flex", gap: 4, flexShrink: 0 }}>
+          <Button
+            variant="secondary"
+            size="sm"
+            onClick={copyJson}
+            title="Copy as JSON"
+          >
             <Icon
-              className="ti ti-braces"
-              style={{ color: "var(--accent)" }}
-            ></Icon>
-            <span
-              style={{
-                overflow: "hidden",
-                textOverflow: "ellipsis",
-                whiteSpace: "nowrap",
-              }}
-            >
-              {columnName}
-            </span>
-            <span
-              style={{
-                color: "var(--text-muted)",
-                fontWeight: 500,
-                fontSize: "0.8125rem",
-                flexShrink: 0,
-              }}
-            >
-              · {shapeLabel(value)}
-            </span>
-          </h3>
-
-          <div style={{ display: "flex", gap: 4, flexShrink: 0 }}>
-            <Button
-              variant="secondary" size="sm"
-              onClick={copyJson}
-              title="Copy as JSON"
-            >
-              <Icon
-                className={`ti ${copied ? "ti-check" : "ti-copy"}`}
-                style={copied ? { color: "var(--color-success)" } : undefined}
-              ></Icon>{" "}
-              {copied ? "Copied" : "Copy JSON"}
-            </Button>
-            <Button
-              variant="ghost" size="sm"
-              onClick={onClose}
-              title="Close"
-            >
-              <Icon className="ti ti-x"></Icon>
-            </Button>
-          </div>
+              className={`ti ${copied ? "ti-check" : "ti-copy"}`}
+              style={copied ? { color: "var(--color-success)" } : undefined}
+            ></Icon>{" "}
+            {copied ? "Copied" : "Copy JSON"}
+          </Button>
+          <Button variant="ghost" size="sm" onClick={onClose} title="Close">
+            <Icon className="ti ti-x"></Icon>
+          </Button>
         </div>
+      </div>
 
-        <div
-          className="data-subtable-wrap"
-          style={{ maxHeight: "60vh", overflow: "auto" }}
-        >
-          <ComplexBody value={value} />
-        </div>
-      </Modal>
+      <div
+        className="data-subtable-wrap"
+        style={{ maxHeight: "60vh", overflow: "auto" }}
+      >
+        <ComplexBody value={value} />
+      </div>
+    </Modal>
   );
 }
 
@@ -317,7 +313,8 @@ export default function DataTable({
   whiteSpaceFlag = false,
   isShowLogo = false,
   minHeight = null,
-  fixedWidth = false
+  fixedWidth = false,
+  OtelCheck = false,
 }) {
   const [expandedCells, setExpandedCells] = useState(new Set());
   const [selectedCell, setSelectedCell] = useState(null);
@@ -453,6 +450,326 @@ export default function DataTable({
           <p>{emptyMessage || "No data found."}</p>
         </div>
       </div>
+    );
+  }
+
+  if (OtelCheck) {
+    const table = (
+      <div
+        className={wrapClass + (fullscreen ? " data-table-fullscreen" : "")}
+        ref={scrollRef}
+        style={
+          fullscreen
+            ? {
+                // Sized by the portal host below, not by the viewport directly.
+                height: "100%",
+                maxHeight: "none",
+                overflow: "auto",
+                background: "var(--bg-page)",
+                // padding: "38px 0 0",
+                border: 0,
+                borderRadius: 0,
+              }
+            : {
+                // A virtualised table cannot be sized by its content: it has to
+                // scroll for there to be anything to virtualise.
+                maxHeight:
+                  maxHeight ??
+                  (virtualize ? "60vh" : QuriozFlag ? "15rem" : undefined),
+                ...(maxHeight || virtualize ? { overflow: "auto" } : null),
+                position: "relative",
+                minHeight: minHeight ?? "70px",
+              }
+        }
+      >
+        <table className="data-table1" style={{ overflow: "auto" }}>
+          <thead style={{ zIndex: QuriozFlag && 0 }}>
+            <tr>
+              {s_no && !QuriozFlag && <th>S.No</th>}
+
+              {overView
+                ? cols?.map((c) => {
+                    return (
+                      <th key={c}>
+                        {c?.includes("fmt") ? c?.split("_")[0] : c}
+                      </th>
+                    );
+                  })
+                : cols.map((c) => <th key={c}>{c.replace(/_/g, " ")}</th>)}
+
+              {actions && <th>Actions</th>}
+
+              {/* The fullscreen control lives in the header's rightmost cell
+ rather than floating over the table. A floating button is inside
+ the scroll container and slides away the moment you scroll; the
+ header is sticky, so this one does not. */}
+              {allowFullscreen && rows.length > 0 && (
+                <th className="dt-fs-col" aria-label="">
+                  <button
+                    type="button"
+                    className="data-table-fs-btn"
+                    onClick={() => setFullscreen((f) => !f)}
+                    title={fullscreen ? "Exit fullscreen (Esc)" : "Fullscreen"}
+                    aria-label={fullscreen ? "Exit fullscreen" : "Fullscreen"}
+                  >
+                    <Icon
+                      className={`ti ${fullscreen ? "ti-minimize" : "ti-maximize"}`}
+                    />
+                  </button>
+                </th>
+              )}
+            </tr>
+          </thead>
+
+          <tbody>
+            {/* Spacer above. Two empty rows stand in for everything scrolled
+ past, which keeps the scrollbar and the row positions honest
+ without those rows existing. */}
+            {virtualize && padTop > 0 && (
+              <tr aria-hidden="true">
+                <td
+                  colSpan={
+                    cols.length +
+                    (s_no ? 1 : 0) +
+                    (actions ? 1 : 0) +
+                    (allowFullscreen && rows.length > 0 ? 1 : 0)
+                  }
+                  style={{ height: padTop, padding: 0, border: 0 }}
+                />
+              </tr>
+            )}
+
+            {(virtualize && !unmeasured
+              ? virtualRows.map((v) => [visibleRows[v.index], v.index])
+              : (unmeasured ? rows.slice(0, FALLBACK_ROWS) : visibleRows).map(
+                  (r, i) => [r, i],
+                )
+            ).map(([row, ri]) => (
+              <tr
+                key={ri}
+                data-index={ri}
+                ref={virtualize ? virtualizer.measureElement : undefined}
+              >
+                {s_no && <td>{ri + 1}</td>}
+
+                {cols.map((c, ci) => {
+                  const key = `${ri}-${ci}`;
+                  const raw = row[c];
+                  const isError = row["error"]?.length > 0;
+
+                  if (!isError && c === "newest") {
+                    if (row[c]?.length === 0) {
+                      return (
+                        <td key={c} style={{ whiteSpace: "nowrap" }}>
+                          No rows yet.
+                        </td>
+                      );
+                    }
+                    return (
+                      <td key={c} style={{ whiteSpace: "nowrap" }}>
+                        {row[c]?.map((logLine, index) => (
+                          <span key={index}>
+                            {`${logLine.time.slice(0, 19)} ${logLine.service}: ${logLine.text}`} <br />
+                          </span>
+                        ))}
+                      </td>
+                    );
+                  }
+
+                  if (isError && c === "newest") {
+                    return (
+                      <td key={c} style={{ whiteSpace: "nowrap" }}>
+                        {row?.error}
+                      </td>
+                    );
+                  }
+
+                  if (isError && c === "new rows") {
+                    return (
+                      <td key={c} style={{ whiteSpace: "nowrap" }}>
+                        -
+                      </td>
+                    );
+                  }
+                   if (!isError && c === "new rows") {
+                    return (
+                      <td key={c} style={{ whiteSpace: "nowrap" }}>
+                        {row["rows"]}
+                      </td>
+                    );
+                  }
+                  // Custom per-column renderer (opt-in). Takes precedence over the
+                  // default primitive/complex handling and carries no click state.
+                  if (cellRenderers && cellRenderers[c]) {
+                    return (
+                      <td key={c} style={{ whiteSpace: "nowrap" }}>
+                        {cellRenderers[c](raw, row)}
+                      </td>
+                    );
+                  }
+
+                  const complex = isComplexValue(raw);
+
+                  if (complex) {
+                    return (
+                      <td
+                        key={c}
+                        className={`dt-complex${
+                          selectedCell === key ? " cell-selected" : ""
+                        }`}
+                        onClick={() => handleComplexClick(key, c, raw)}
+                        title="Click to expand"
+                        style={{ whiteSpace: "nowrap", cursor: "pointer" }}
+                      >
+                        <span className="dt-complex-caret">▸</span>
+                        <span className="dt-complex-preview">
+                          {complexPreview(raw)}
+                        </span>
+                      </td>
+                    );
+                  }
+
+                  // Primitive cell (unchanged behavior)
+                  const val = raw ?? "";
+                  return (
+                    <td
+                      key={c}
+                      className={`${expandedCells.has(key) ? "expanded" : ""} ${
+                        selectedCell === key ? "cell-selected" : ""
+                      }`}
+                      onClick={() => handlePrimitiveClick(key)}
+                      onDoubleClick={() => {
+                        typeof onCellClick === "function" && onCellClick(val);
+                      }}
+                      style={
+                        fixedWidth
+                          ? {
+                              whiteSpace: whiteSpaceFlag
+                                ? "pre"
+                                : expandedCells.has(key)
+                                  ? "normal"
+                                  : "nowrap",
+                              wordWrap: "break-word",
+                              width: "calc(100% / 5)",
+                              maxWidth: 0,
+                            }
+                          : {
+                              whiteSpace: whiteSpaceFlag
+                                ? "pre"
+                                : expandedCells.has(key)
+                                  ? "normal"
+                                  : "nowrap",
+                              wordWrap: "break-word",
+                            }
+                      }
+                    >
+                      {formatPrimitive(raw)}
+                    </td>
+                  );
+                })}
+
+                {actions && (
+                  <td
+                    onClick={(e) => e.stopPropagation()}
+                    style={{ whiteSpace: "nowrap" }}
+                  >
+                    {actions(row)}
+                  </td>
+                )}
+                {allowFullscreen && rows.length > 0 && (
+                  <td className="dt-fs-col" />
+                )}
+              </tr>
+            ))}
+
+            {virtualize && padBottom > 0 && (
+              <tr aria-hidden="true">
+                <td
+                  colSpan={
+                    cols.length +
+                    (s_no ? 1 : 0) +
+                    (actions ? 1 : 0) +
+                    (allowFullscreen && rows.length > 0 ? 1 : 0)
+                  }
+                  style={{ height: padBottom, padding: 0, border: 0 }}
+                />
+              </tr>
+            )}
+
+            {/* {rows.map((table) => (
+                <tr key={table.table}>
+                  <td className="w-90">{table.signal}</td>
+                  <td>
+                    <code>{table.table}</code>
+                  </td>
+                  <td className="">
+                    {table.error ? "-" : table.rows.toLocaleString()}
+                  </td>
+                  <td className="">
+                    {table.error && (
+                      // <div style={{ minWidth: "max-content" }}>
+                        table.error
+                      // </div>
+                    )}
+                    {!table.error && !table.newest.length && (
+                      // <div style={{ minWidth: "max-content" }}>
+                        "No rows yet."
+                      // </div>
+                    )}
+                    {table.newest.map((row) => (
+                      // <div
+                      //   key={`${row.time}-${row.text}`}
+                      //   style={{ minWidth: "max-content" }}
+                      // >
+                       `${row.time.slice(0, 19)} ${row.service}: ${row.text}`
+                      // </div>
+                    ))}
+                  </td>
+                </tr>
+              ))} */}
+          </tbody>
+        </table>
+
+        {truncated && (
+          <div
+            style={{
+              padding: "8px 14px",
+              fontSize: "0.8125rem",
+              color: "var(--text-muted)",
+            }}
+          >
+            Showing {shownRows.toLocaleString()} of{" "}
+            {rows.length.toLocaleString()} rows
+          </div>
+        )}
+
+        {modalCell && (
+          <ComplexCellModal
+            columnName={modalCell.columnName}
+            value={modalCell.value}
+            onClose={() => setModalCell(null)}
+          />
+        )}
+      </div>
+    );
+
+    // PORTALLED WHEN FULLSCREEN.
+    if (!fullscreen) return table;
+
+    return createPortal(
+      <div
+        style={{
+          position: "fixed",
+          inset: 0,
+          zIndex: 900,
+          background: "var(--bg-page)",
+          display: "flex",
+          flexDirection: "column",
+        }}
+      >
+        {table}
+      </div>,
+      document.body,
     );
   }
 
@@ -599,26 +916,27 @@ export default function DataTable({
                     onDoubleClick={() => {
                       typeof onCellClick === "function" && onCellClick(val);
                     }}
-                    style={fixedWidth ? {
-                      whiteSpace: whiteSpaceFlag
-                        ? "pre"
-                        : expandedCells.has(key)
-                          ? "normal"
-                          : "nowrap",
-                      wordWrap: "break-word",
-                      width:"calc(100% / 5)",
-                      maxWidth:0
-                      
-                    } :
-                     {
-                      whiteSpace: whiteSpaceFlag
-                        ? "pre"
-                        : expandedCells.has(key)
-                          ? "normal"
-                          : "nowrap",
-                      wordWrap: "break-word",
+                    style={
+                      fixedWidth
+                        ? {
+                            whiteSpace: whiteSpaceFlag
+                              ? "pre"
+                              : expandedCells.has(key)
+                                ? "normal"
+                                : "nowrap",
+                            wordWrap: "break-word",
+                            width: "calc(100% / 5)",
+                            maxWidth: 0,
+                          }
+                        : {
+                            whiteSpace: whiteSpaceFlag
+                              ? "pre"
+                              : expandedCells.has(key)
+                                ? "normal"
+                                : "nowrap",
+                            wordWrap: "break-word",
+                          }
                     }
-                  }
                   >
                     {formatPrimitive(raw)}
                   </td>

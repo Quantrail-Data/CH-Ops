@@ -68,8 +68,8 @@ export default function KillQueriesModal({ targets, scopeLabel, defaultSync = fa
     // ASYNC returns as soon as the flag is set, so give them a moment to notice.
     await new Promise((r) => setTimeout(r, 600));
 
-    let gone = [];
-    let stillRunning = ids;
+    let gone;
+    let stillRunning;
     try {
       const fresh = await onVerify();
       ({ gone, stillRunning } = diffKilled(ids, fresh));

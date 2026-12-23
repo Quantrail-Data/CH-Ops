@@ -2899,7 +2899,7 @@ function ChartTile({
       offscreenInst.resize();
 
       const finish = () => {
-        let dataURL = null;
+        let dataURL;
         try {
           dataURL = offscreenInst.getDataURL({
             type: "png",
@@ -3074,6 +3074,9 @@ function ChartTile({
             minWidth: 0,
             flex: 1,
             paddingRight: 8,
+            // A long name with no spaces (a metric name) wraps instead of
+            // running under the toolbar.
+            overflowWrap: "anywhere",
           }}
           title={
             filterNames.length

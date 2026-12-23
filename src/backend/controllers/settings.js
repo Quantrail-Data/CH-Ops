@@ -68,7 +68,7 @@ function isBackupProfiler(req) {
     .where(eq(appSettings?.key, req?.params?.key))
     .get();
 
-  let oldValue = [];
+  let oldValue;
 
   try {
     oldValue = JSON?.parse(row?.value || "[]");

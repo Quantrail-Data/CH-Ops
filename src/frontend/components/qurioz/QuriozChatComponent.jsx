@@ -695,6 +695,10 @@ function QuriozChatComponent({ ScrollBottomAuto }) {
     return theme === "dark";
   }
 
+  // A saved chat runs its SQL again to show the results. That needs the
+  // ClickHouse login, and the page reads it after the first render. So the
+  // chat loads again when the login arrives. Without the login, the chat shows
+  // the questions and the SQL, with no results and no error message.
   useEffect(() => {
     const loadMessage = async () => {
       try {
@@ -702,10 +706,8 @@ function QuriozChatComponent({ ScrollBottomAuto }) {
           const response = await apiFetch(`/api/ai/chats/${session_id}`, {
             method: "GET",
           });
-          const messageHis = await createHisMsgArr(
-            response?.messages,
-            RunSqlQueryhandler,
-          );
+          const runSavedSql = editorConnected ? RunSqlQueryhandler : async () => null;
+          const messageHis = await createHisMsgArr(response?.messages, runSavedSql);
           setQuriozMessage(messageHis);
         }
       } catch {
@@ -714,7 +716,7 @@ function QuriozChatComponent({ ScrollBottomAuto }) {
     };
     loadMessage();
   // eslint-disable-next-line react-hooks/exhaustive-deps -- Run only when the listed values change, as before.
-  }, [session_id]);
+  }, [session_id, editorConnected]);
 
   useEffect(() => {
     function setupDDLLS() {

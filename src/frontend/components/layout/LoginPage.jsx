@@ -72,6 +72,7 @@ const FEATURE_CHIPS = [
   "SQL editor",
   "Qurioz AI",
   "Log search",
+  "OTel traces",
   "Alert rules",
   "Custom dashboards",
   "Backups and TTL",
@@ -92,6 +93,11 @@ const swiperDatas = [
     title: "Debug Any Query. Investigate Any Incident.",
     subtitle:
       'Flame graphs show you exactly why a query is slow. Per-second resource timelines catch the exact moment something went wrong: a memory spike, a cache miss, a disk spill. Playback rewinds your cluster\'s history like a DVR and lets you drill into failed queries and error logs at any point in time. Go from "something broke at 2 AM " to "here\'s the root cause" in minutes.',
+  },
+  {
+    title: "Traces, Logs and Metrics. Already in ClickHouse®.",
+    subtitle:
+      "Read the OpenTelemetry data that you already keep in ClickHouse®, from the OpenTelemetry Collector, SigNoz, ClickStack or the ClickHouse® span log. Open a trace as a waterfall with its critical path, follow logs live, chart metrics with percentiles, and see on the service map how your services call each other. Your telemetry stays where it is, with no second database to run.",
   },
   {
     title: "SQL Editor. BI Tool. Dashboards. Built In.",

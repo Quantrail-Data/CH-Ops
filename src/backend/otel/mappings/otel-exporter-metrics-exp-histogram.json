@@ -1,0 +1,26 @@
+{
+  "id": "otel-exporter-metrics-exp-histogram",
+  "version": 1,
+  "provider": "OpenTelemetry Collector exporter",
+  "part": "metrics.exponential_histogram",
+  "defaultTable": "otel_metrics_exponential_histogram",
+  "fits": "Tables made by opentelemetry-collector-contrib v0.111.0 and later. TimeUnix is DateTime64(9) before v0.157.0 and DateTime from v0.157.0",
+  "detectColumns": ["MetricName", "TimeUnix", "Scale", "ZeroCount", "PositiveOffset", "PositiveBucketCounts"],
+  "fields": {
+    "metricName": { "column": "MetricName" },
+    "time": { "column": "TimeUnix", "unit": "auto" },
+    "count": { "column": "Count" },
+    "sum": { "column": "Sum" },
+    "scale": { "column": "Scale" },
+    "zeroCount": { "column": "ZeroCount" },
+    "positiveOffset": { "column": "PositiveOffset" },
+    "positiveBucketCounts": { "column": "PositiveBucketCounts" },
+    "negativeBucketCounts": { "column": "NegativeBucketCounts" },
+    "temporality": { "column": "AggregationTemporality" },
+    "service": { "column": "ServiceName" },
+    "attributes": { "column": "Attributes" },
+    "resource": { "column": "ResourceAttributes" },
+    "unit": { "column": "MetricUnit" },
+    "description": { "column": "MetricDescription" }
+  }
+}
