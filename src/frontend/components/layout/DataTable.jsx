@@ -569,9 +569,11 @@ console.log(rows)
                     }
                     return (
                       <td key={c} style={{ whiteSpace: "nowrap" }}>
-                        {row[c]?.map((value) => {
-                          return (<span>{`${value.time.slice(0, 19)} ${value.service}: ${value.text}`} <br /></span>)
-                        })}
+                        {row[c]?.map((logLine, index) => (
+                          <span key={index}>
+                            {`${logLine.time.slice(0, 19)} ${logLine.service}: ${logLine.text}`} <br />
+                          </span>
+                        ))}
                       </td>
                     );
                   }

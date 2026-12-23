@@ -409,7 +409,7 @@ export function spanEvents(times = [], names = [], attributes = []) {
 // CHILD_OF). SigNoz does not keep the attributes of a link.
 export function spanLinks(row) {
   if (row["span.linksJson"] !== undefined) {
-    let references = [];
+    let references;
     try {
       references = JSON.parse(row["span.linksJson"] || "[]") || [];
     } catch {

@@ -6,6 +6,8 @@ import { ADMIN_PASSWORD, ADMIN_USER, BACKEND_URL } from "./settings.js";
 const FAKE_PORTS = (process.env.VISUAL_FAKE_PORTS || "8123,8124,8125").split(",").map(Number);
 // Each data set has its own cluster in CHOps.
 const CLUSTER_NAMES = { normal: "prod-eu", stress: "analytics-eu-west-1-production-cluster-primary" };
+// The fake AI provider for the Qurioz chat.
+const FAKE_AI_URL = process.env.VISUAL_FAKE_AI_URL || "http://127.0.0.1:11434";
 
 async function callApi(token, method, path, body) {
   const response = await fetch(`${BACKEND_URL}${path}`, {
@@ -52,7 +54,56 @@ export async function setUpBackend(dataset) {
   }
 
   await addAppData(token, dataset);
+  await addOtelSource(token, cluster.id);
+  await addQuriozChat(token, cluster.id, cluster.nodes[0].name);
   return { session: login.data, clusterId: cluster.id, nodeName: cluster.nodes[0].name };
+}
+
+// A Qurioz chat with one answer, from the fake AI provider (fake-ai/server.py).
+// The ClickHouse login of Qurioz (connect) belongs to one sign-in, so it runs
+// each time, for the session that the recorder then uses.
+async function addQuriozChat(token, clusterId, nodeName) {
+  const activeKey = await callApi(token, "GET", "/api/qurioz/api-keys/active");
+  if (!activeKey.data?.apiKey?.id) {
+    const key = await callApi(token, "POST", "/api/qurioz/api-keys", {
+      name: "Local Ollama", provider: "OLLAMA", model: "llama3.1:8b", apiKey: FAKE_AI_URL,
+    });
+    await callApi(token, "POST", "/api/qurioz/api-keys/select", { keyId: key.data?.id });
+  }
+  await callApi(token, "POST", "/api/ai/connect", { clusterId, node: nodeName, nodeName, user: "default", password: "" });
+
+  const chats = await callApi(token, "GET", "/api/ai/chats");
+  if (chats.data?.chats?.length > 0) return;
+  const answer = await callApi(token, "POST", "/api/ai/generate", {
+    instruction: "Which users have the most sessions?",
+    tables: ["analytics.events"],
+    clusterId,
+    node: nodeName,
+  });
+  if (!answer.data?.sql) throw new Error(`Qurioz gave no SQL. Is fake-ai/server.py running? ${JSON.stringify(answer.data).slice(0, 300)}`);
+}
+
+// An OTel source for the tables of the OpenTelemetry Collector exporter, which
+// seed_otel.py fills. It uses the tables that CHOps finds by itself.
+async function addOtelSource(token, clusterId) {
+  const sources = await callApi(token, "GET", `/api/otel/sources?clusterId=${clusterId}`);
+  const sourceList = Array.isArray(sources.data) ? sources.data : sources.data?.sources || [];
+  if (sourceList.length > 0) return;
+
+  const found = await callApi(token, "POST", "/api/otel/sources/detect", { clusterId });
+  const exporterTables = (found.data?.suggestions || []).filter(
+    (suggestion) => suggestion.provider === "OpenTelemetry Collector exporter" && suggestion.complete,
+  );
+  const mappings = exporterTables.map((suggestion) => ({
+    part: suggestion.part,
+    baseMappingId: suggestion.mappingId,
+    database: suggestion.database,
+    table: suggestion.table,
+    fields: suggestion.fields,
+  }));
+  const source = { name: "otel-collector", queryMode: "cluster", chClusterName: found.data?.suggestedChClusterName, mappings };
+  const created = await callApi(token, "POST", "/api/otel/sources", { clusterId, source });
+  if (!created.data?.id) throw new Error(`Could not add the OTel source: ${JSON.stringify(created.data).slice(0, 300)}`);
 }
 
 // Users and a notification channel. A repeat run gets "already exists", which is fine.

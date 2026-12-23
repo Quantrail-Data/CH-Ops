@@ -20,6 +20,7 @@ import { loadFixtures, startReplay } from "./lib/api-store.js";
 import { BROWSER_OPTIONS, contextOptions, makeRequestCounter, openRoute, prepareContext, waitUntilQuiet } from "./lib/app.js";
 import { TAB_SELECTOR, VISUAL_DIR } from "./lib/settings.js";
 import { SAMPLE_DASHBOARD, serveSampleDashboard } from "./sample-dashboard.js";
+import { PROFILED_QUERY_ID, SLOW_TRACE_ID } from "./pages.js";
 
 const IMAGES_DIR = path.resolve(VISUAL_DIR, "../../.github/images");
 const WINDOW_SIZE = { width: 1440, height: 900 };
@@ -52,9 +53,13 @@ const PAGES = [
   { name: "tables-and-parts", route: "overview/parts" },
   { name: "merges-and-mutations", route: "overview/operations" },
   { name: "replication-queue", route: "overview/queues", action: clickTab("Replication") },
-  { name: "processors-profile", route: "tools/pipeline" },
+  { name: "otel-traces", route: "otel/traces" },
+  { name: "otel-trace", route: `otel/traces/${SLOW_TRACE_ID}` },
+  { name: "otel-logs", route: "otel/logs" },
+  { name: "otel-service-map", route: "otel/service-map" },
+  { name: "processors-profile", route: `tools/pipeline?qid=${PROFILED_QUERY_ID}` },
   { name: "memory-allocator", route: "monitoring/allocator" },
-  { name: "qurioz", route: "tools/qurioz" },
+  { name: "qurioz", route: "qurioz/1" },
   { name: "rbac-overview", route: "rbac/view", action: clickTab("Full Overview") },
   { name: "new-alert-rule", route: "alerting/rules", action: clickButton("New Rule") },
   { name: "user-management", route: "admin/users" },

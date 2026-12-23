@@ -192,11 +192,10 @@ let cache = null;
 function loadAll() {
   const out = {};
 
-  let rows = [];
+  let rows;
   try {
     rows = db.select().from(appSettings).where(eq(appSettings.category, CATEGORY)).all();
   } catch {
-
     rows = [];
   }
 

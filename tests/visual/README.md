@@ -75,15 +75,29 @@ pip install chdb
 # 1. The fake ClickHouse. Each port is one node. Each start fills the data again (about 15 s for "normal", 1 minute for "stress").
 python3 tests/visual/fake-clickhouse/server.py --dataset normal --ports 8123,8124,8125
 
-# 2. The CHOps backend, with an empty database.
+# 2. The fake AI provider, for the Qurioz chat.
+python3 tests/visual/fake-ai/server.py --port 11434
+
+# 3. The CHOps backend, with an empty database.
 DB_PATH=/tmp/visual-check.db bun src/backend/server.js
 
-# 3. The Vite dev server.
+# 4. The Vite dev server.
 bunx vite
 
-# 4. Record. The password is SUPER_ADMIN_1_PASSWORD from the test .env.
+# 5. Record. The password is SUPER_ADMIN_1_PASSWORD from the test .env.
 VISUAL_ADMIN_PASSWORD=... bun tests/visual/record.mjs normal
 ```
+
+Before it records, `record.mjs` prepares the backend (`lib/backend-setup.js`):
+it adds the fake cluster, some users, a notification channel, an OTel source
+for the OpenTelemetry Collector exporter tables, and a Qurioz chat with one
+answer from the fake AI provider. The fake AI provider answers every question
+with the same SQL query. It is not a real model.
+
+The fake data uses the start time of the fake ClickHouse as "now". Record all
+pages again after a restart of the fake ClickHouse: the time ranges of one page
+must match the time of the other pages. Record the stress data set too,
+because `pages.js` is the same for both data sets.
 
 For the stress data set, start the fake ClickHouse with `--dataset stress` and 12
 ports, and give the recorder the same ports:
@@ -118,8 +132,10 @@ The browser clock is set to the time of the data, and the time zone is UTC.
 | `fixtures/<data set>/api.json` | The recorded API answers |
 | `baseline/` | The accepted results (not in git, see above) |
 | `fake-clickhouse/` | The fake ClickHouse for recording |
+| `fake-ai/` | The fake AI provider for the Qurioz chat, for recording |
 | `lib/` | Shared code |
 | `screenshots.mjs` | Takes the README screenshots and the tour GIF (see below) |
+| `login-screenshots.mjs` | Takes the pictures of the Login page carousel |
 | `sample-dashboard.js` | The sample dashboard in the README screenshots |
 
 The chart files themselves are guarded by `tests/frontend/chart-guard.test.js`.
@@ -129,8 +145,9 @@ The chart files themselves are guarded by `tests/frontend/chart-guard.test.js`.
 `screenshots.mjs` takes the screenshots in the README and makes the tour GIF. It uses the recorded `normal` data set and the sample dashboard in `sample-dashboard.js`. It needs the Vite dev server and ffmpeg:
 
 ```bash
-VERSION="2.0.0 - beta" bunx vite        # in a second terminal
+VERSION=2.1.0 bunx vite                 # in a second terminal
 bun tests/visual/screenshots.mjs
+bun tests/visual/login-screenshots.mjs   # the Login page carousel
 ```
 
-Set `VERSION` to the version that the pictures must show. Without it, the sidebar shows the branch and the commit. The pictures go to `.github/images/`, not to `docs/`, because the binary and the Docker image include all of `docs/`.
+Set `VERSION` to the version that the pictures must show. The app adds the channel from `version.json`, so `VERSION=2.1.0` shows "v2.1.0 - stable". Without `VERSION`, the sidebar shows the branch and the commit. The pictures go to `.github/images/`, not to `docs/`, because the binary and the Docker image include all of `docs/`.

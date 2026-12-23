@@ -9,7 +9,7 @@
 
 import { memo, useEffect, useMemo, useRef, useState } from "react";
 import { useNavigate, useSearchParams } from "react-router-dom";
-import { BaseEdge, ControlButton, Controls, EdgeLabelRenderer, Handle, MarkerType, MiniMap, Position, ReactFlow, ReactFlowProvider, getBezierPath, useReactFlow, useStore } from "@xyflow/react";
+import { BaseEdge, ControlButton, Controls, EdgeLabelRenderer, Handle, MarkerType, MiniMap, Position, ReactFlow, ReactFlowProvider, getBezierPath, useReactFlow, useViewportStore } from "@xyflow/react";
 import "@xyflow/react/dist/style.css";
 import Icon from "../common/Icon.jsx";
 import { Badge, Button, Notice } from "../ui/index.jsx";
@@ -31,6 +31,9 @@ const EDGE_LABEL_LIMIT = 120;
 const MINIMAP_MIN_NODES = 40;
 const MINIMAP_MAX_NODES = 300;
 const ERROR_RATE_WARNING = 0.05;
+
+// Space around the graph when it is fitted to the view, per side.
+const FIT_VIEW_PADDING = "3.7%";
 
 const ServiceNode = memo(function ServiceNode({ data }) {
   const { node, rate, unit, dimmed, selected } = data;
@@ -107,7 +110,7 @@ function MapCanvas({ graph, positions, edgePoints, selected, onSelect, windowSec
   const { fitView } = useReactFlow();
   const nodeCount = graph.nodes.length;
   // A class on the map, not a change of each node, so the nodes do not render again.
-  const far = useStore((state) => showsPlainBoxes(nodeCount, state.transform[2]));
+  const far = useViewportStore((state) => showsPlainBoxes(nodeCount, state.transform[2]));
 
   const related = useMemo(() => {
     if (!selected) return null;
@@ -164,7 +167,7 @@ function MapCanvas({ graph, positions, edgePoints, selected, onSelect, windowSec
   // The map is drawn again after a theme change and changes size in full
   // screen, so it is fitted again then too.
   useEffect(() => {
-    const timer = setTimeout(() => fitView({ padding: 0.08, maxZoom: 1.2 }), 30);
+    const timer = setTimeout(() => fitView({ padding: FIT_VIEW_PADDING, maxZoom: 1.2 }), 30);
     return () => clearTimeout(timer);
   }, [graph, positions, fitView, themeKey, fullScreen.isFullScreen]);
 
@@ -186,7 +189,7 @@ function MapCanvas({ graph, positions, edgePoints, selected, onSelect, windowSec
       maxZoom={2}
       proOptions={{ hideAttribution: true }}
     >
-      <Controls showInteractive={false} fitViewOptions={{ padding: 0.08, maxZoom: 1.2 }}>
+      <Controls showInteractive={false} fitViewOptions={{ padding: FIT_VIEW_PADDING, maxZoom: 1.2 }}>
         <ControlButton onClick={fullScreen.toggle} title={fullScreen.isFullScreen ? "Exit full screen" : "Full screen"} aria-label={fullScreen.isFullScreen ? "Exit full screen" : "Full screen"}>
           <Icon className={fullScreen.isFullScreen ? "ti ti-minimize" : "ti ti-maximize"} />
         </ControlButton>

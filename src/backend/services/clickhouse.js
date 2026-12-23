@@ -112,6 +112,7 @@ export async function executeQuery({
         controller?.signal.aborted
           ? `Query timed out after ${timeoutMs}ms.`
           : "Query cancelled.",
+        { cause: err },
       );
     }
     throw err;

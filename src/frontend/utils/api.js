@@ -119,11 +119,9 @@ export async function apiFetch(path, options = {}, type = false) {
     throw requestError(d.error || "Bad request.", res.status, d);
   }
 
-  let data = null;
-  
-  type
-    ? (data = await res.blob().catch(() => ({ error: `HTTP ${res.status}` })))
-    : (data = await res.json().catch(() => ({ error: `HTTP ${res.status}` })));
+  const data = type
+    ? await res.blob().catch(() => ({ error: `HTTP ${res.status}` }))
+    : await res.json().catch(() => ({ error: `HTTP ${res.status}` }));
 
   if (!res.ok) {
     throw requestError(data.error || `Request failed (${res.status})`, res.status, data);

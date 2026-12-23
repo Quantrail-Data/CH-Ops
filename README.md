@@ -15,7 +15,7 @@ If CHOps saves you time, please star this repository. It helps.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset=".github/images/tour-dark.gif">
-  <img width="1200" alt="A tour of CHOps: login, home, cluster overview, daily summary, queries, a custom dashboard, tables and parts, merges, queues, processors profile, memory allocator, Qurioz, RBAC, alert rules and user management" src=".github/images/tour-light.gif">
+  <img width="1200" alt="A tour of CHOps: login, home, cluster overview, daily summary, queries, a custom dashboard, tables and parts, merges, queues, OTel traces, a trace waterfall, OTel logs, the service map, processors profile, memory allocator, Qurioz, RBAC, alert rules and user management" src=".github/images/tour-light.gif">
 </picture>
 
 </div>
@@ -126,6 +126,14 @@ A custom dashboard. Each chart is one SQL query:
 <tr>
 <td width="50%" valign="top"><picture><source media="(prefers-color-scheme: dark)" srcset=".github/images/queries-dark.png"><img alt="Queries" src=".github/images/queries-light.png"></picture><br><b>Queries</b></td>
 <td width="50%" valign="top"><picture><source media="(prefers-color-scheme: dark)" srcset=".github/images/tables-and-parts-dark.png"><img alt="Tables and Parts" src=".github/images/tables-and-parts-light.png"></picture><br><b>Tables and Parts</b></td>
+</tr>
+<tr>
+<td width="50%" valign="top"><picture><source media="(prefers-color-scheme: dark)" srcset=".github/images/otel-traces-dark.png"><img alt="OTel traces: rate, errors and duration of each service" src=".github/images/otel-traces-light.png"></picture><br><b>OTel Traces</b></td>
+<td width="50%" valign="top"><picture><source media="(prefers-color-scheme: dark)" srcset=".github/images/otel-trace-dark.png"><img alt="A trace as a waterfall of its spans" src=".github/images/otel-trace-light.png"></picture><br><b>A trace as a waterfall</b></td>
+</tr>
+<tr>
+<td width="50%" valign="top"><picture><source media="(prefers-color-scheme: dark)" srcset=".github/images/otel-logs-dark.png"><img alt="OTel logs with a histogram by severity" src=".github/images/otel-logs-light.png"></picture><br><b>OTel Logs</b></td>
+<td width="50%" valign="top"><picture><source media="(prefers-color-scheme: dark)" srcset=".github/images/otel-service-map-dark.png"><img alt="The service map of the OTel traces" src=".github/images/otel-service-map-light.png"></picture><br><b>Service Map</b></td>
 </tr>
 <tr>
 <td width="50%" valign="top"><picture><source media="(prefers-color-scheme: dark)" srcset=".github/images/replication-queue-dark.png"><img alt="Replication queue" src=".github/images/replication-queue-light.png"></picture><br><b>Replication queue</b></td>

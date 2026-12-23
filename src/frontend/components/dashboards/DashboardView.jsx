@@ -2899,7 +2899,7 @@ function ChartTile({
       offscreenInst.resize();
 
       const finish = () => {
-        let dataURL = null;
+        let dataURL;
         try {
           dataURL = offscreenInst.getDataURL({
             type: "png",

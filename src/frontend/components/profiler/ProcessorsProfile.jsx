@@ -50,6 +50,9 @@ import {
 import { useToast } from "../layout/Toast.jsx";
 import { Button, FormField, Notice } from "../ui/index.jsx";
 
+// Space around the graph when it is fitted to the view, per side.
+const FIT_VIEW_PADDING = "6.5%";
+
 // Custom Node: Processor
 
 //
@@ -422,7 +425,7 @@ function ProcessorsProfileInner() {
       setInitialEdges(rfEdges);
 
       // Fit the view to show all nodes after a brief layout settle
-      setTimeout(() => reactFlowInstance?.fitView({ padding: 0.15 }), 100);
+      setTimeout(() => reactFlowInstance?.fitView({ padding: FIT_VIEW_PADDING }), 100);
     } catch (err) {
       if (!isStale()) setPipelineError(err.message);
     } finally {
@@ -572,7 +575,7 @@ function ProcessorsProfileInner() {
   const handleResetView = () => {
     setNodes(initialNodes);
     setEdges(initialEdges);
-    reactFlowInstance?.fitView({ padding: 0.15 });
+    reactFlowInstance?.fitView({ padding: FIT_VIEW_PADDING });
   };
   const pad = (n) => String(n).padStart(2, "0");
 
@@ -940,7 +943,7 @@ function ProcessorsProfileInner() {
                 onNodeClick={isInteractive ? onNodeClick : undefined}
                 nodeTypes={nodeTypes}
                 fitView
-                fitViewOptions={{ padding: 0.15 }}
+                fitViewOptions={{ padding: FIT_VIEW_PADDING }}
                 minZoom={0.1}
                 maxZoom={2}
                 proOptions={{ hideAttribution: true }}

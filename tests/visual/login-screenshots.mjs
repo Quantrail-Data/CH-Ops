@@ -15,6 +15,7 @@ import os from "node:os";
 import path from "node:path";
 import { loadFixtures, startReplay } from "./lib/api-store.js";
 import { contextOptions, prepareContext, openRoute, makeRequestCounter, waitUntilQuiet } from "./lib/app.js";
+import { SLOW_TRACE_ID } from "./pages.js";
 
 const ASSETS_FOLDER = "src/frontend/assets";
 const WEBP_QUALITY = 86;
@@ -30,12 +31,12 @@ const SCREENS = [
   ["overview/cluster", noAction],
   ["overview/queries", noAction],
   ["monitoring/dashboards", clickButton("Load Charts")],
+  [`otel/traces/${SLOW_TRACE_ID}`, noAction],
+  ["otel/service-map", noAction],
   ["overview/parts", noAction],
-  ["overview/operations", noAction],
   ["monitoring/allocator", noAction],
-  ["overview/ddl", noAction],
   ["rbac/view/overview", noAction],
-  ["tools/qurioz", noAction],
+  ["qurioz/1", noAction],
 ];
 
 const fixtures = loadFixtures("normal");
@@ -43,26 +44,31 @@ const meta = fixtures.meta;
 const tempFolder = fs.mkdtempSync(path.join(os.tmpdir(), "login-screenshots-"));
 const browser = await chromium.launch();
 
+const missingCalls = [];
+
 for (const theme of ["dark", "light"]) {
-  const context = await browser.newContext({ ...contextOptions({ width: 1920, height: 993 }), deviceScaleFactor: 1 });
-  await prepareContext(context, { session: meta.session, theme, clusterId: meta.clusterId, nodeName: meta.nodeName });
-  const page = await context.newPage();
-  page.setDefaultTimeout(8000);
-  const counter = makeRequestCounter(page);
-  await startReplay(page, fixtures, []);
   for (const [index, [route, action]] of SCREENS.entries()) {
     const name = `login-${theme}-${String(index + 1).padStart(2, "0")}`;
+    // A new context for each picture, so no page keeps the state of the last one.
+    const context = await browser.newContext({ ...contextOptions({ width: 1920, height: 993 }), deviceScaleFactor: 1 });
+    // The clock of the recording, so the pages ask for the recorded time ranges.
+    await prepareContext(context, {
+      session: meta.session, theme, clusterId: meta.clusterId, nodeName: meta.nodeName, fixedTime: meta.fixedTime,
+    });
+    const page = await context.newPage();
+    page.setDefaultTimeout(8000);
+    const counter = makeRequestCounter(page);
+    const missing = [];
+    await startReplay(page, fixtures, missing);
     await openRoute(page, route);
-    await waitUntilQuiet(page, counter).catch(() => {});
-    // The visual check hides changing text such as times. Show it again.
-    await page.evaluate(() => document.querySelectorAll("style[data-visual-check]").forEach((style) => style.remove()));
-    await page.waitForTimeout(1000);
+    await waitUntilQuiet(page, counter);
     await action(page);
-    await waitUntilQuiet(page, counter).catch(() => {});
+    await waitUntilQuiet(page, counter);
     await page.mouse.move(1900, 980);
-    await page.waitForTimeout(3000);
+    await page.waitForTimeout(1000);
     const pngFile = path.join(tempFolder, `${name}.png`);
     await page.screenshot({ path: pngFile });
+    await context.close();
     // Pillow makes the WebP file (python3 -m pip install pillow).
     execFileSync("python3", [
       "-c",
@@ -72,9 +78,15 @@ for (const theme of ["dark", "light"]) {
       String(WEBP_QUALITY),
     ]);
     console.log(`  ${name}.webp  ${route}`);
+    for (const call of missing) missingCalls.push(`${route}: ${JSON.stringify(call).slice(0, 200)}`);
   }
-  await context.close();
 }
 
 await browser.close();
 fs.rmSync(tempFolder, { recursive: true, force: true });
+
+// A call with no recorded answer leaves an empty chart or a wrong status.
+if (missingCalls.length > 0) {
+  console.error(`These calls have no recorded answer. Run record.mjs again.\n${missingCalls.join("\n")}`);
+  process.exit(1);
+}

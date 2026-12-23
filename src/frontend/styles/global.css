@@ -5304,6 +5304,13 @@ select.sql-action-control {
   background: var(--danger-subtle, rgba(220, 80, 80, 0.14));
 }
 
+/* React Flow 13 gives a flow a dark background when the page theme is dark.
+   The graphs draw on the page background, so keep it transparent. A flow with
+   colorMode="dark" (the Service Map) keeps its own background. */
+.react-flow:not(.dark) {
+  --xy-background-color: transparent;
+}
+
 .react-flow__handle, .react-flow__handle-top {
   opacity: 0 !important;
 }

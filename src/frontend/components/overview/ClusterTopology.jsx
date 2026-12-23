@@ -59,6 +59,9 @@ const ROW_GAP = 26;
 const GROUP_PAD = 16;
 const HEADER = 26;
 
+// Space around the graph when it is fitted to the view, per side.
+const FIT_VIEW_PADDING = "6.5%";
+
 // The health columns system.clusters carries
 const HEALTH_COLUMNS = [
   { key: "errors_count", label: "Errors", kind: "count" },
@@ -361,7 +364,7 @@ function ClusterCanvas({ cluster, selectedHost, onSelectNode }) {
   // fitView after the nodes change, and again after a fullscreen toggle, because
   // the container has only just been resized when the effect runs.
   useEffect(() => {
-    const timer = setTimeout(() => fitView({ padding: 0.15 }), 80);
+    const timer = setTimeout(() => fitView({ padding: FIT_VIEW_PADDING }), 80);
     return () => clearTimeout(timer);
   }, [flowNodes, fullscreen, fitView]);
 
@@ -476,7 +479,7 @@ function ClusterCanvas({ cluster, selectedHost, onSelectNode }) {
           maxZoom={2.5}
           proOptions={{ hideAttribution: true }}
           fitView
-          fitViewOptions={{ padding: 0.15 }}
+          fitViewOptions={{ padding: FIT_VIEW_PADDING }}
         >
           <Background gap={16} size={1} color="var(--border-default)" />
           <Controls showInteractive={false} showZoom showFitView position="bottom-right" />

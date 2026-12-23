@@ -52,6 +52,8 @@ async function runStorageQuery(sql, storage, node) {
       user: node.user, password: node.password, sql,
     });
   } catch (err) {
+    // No cause: the original error can hold the storage secret.
+    // eslint-disable-next-line preserve-caught-error
     throw new Error(hideSecrets(err.message, storage));
   }
 }

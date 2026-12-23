@@ -31,6 +31,9 @@ import { useTheme } from "../../App.jsx";
 import { useLiveOverview } from "../overview/useLiveOverview.js";
 import { Input, Button, Notice } from "../ui/index.jsx";
 
+// Space around the graph when it is fitted to the view, per side.
+const FIT_VIEW_PADDING = "6.5%";
+
 const nodeTypes = { schemaNode: SchemaNode };
 
 function SchemaFlow() {
@@ -168,7 +171,7 @@ function SchemaFlow() {
     if (!graphData || visibleKeys.size === 0) return;
     layoutGraph(graphData.nodes, visibleKeys, graphData.edges, showColumns);
     setLayoutVersion((v) => v + 1);
-    setTimeout(() => fitView({ padding: 0.15 }), 100);
+    setTimeout(() => fitView({ padding: FIT_VIEW_PADDING }), 100);
   }, [graphData, visibleKeys, showColumns, fitView]);
 
   // Convert to ReactFlow nodes + edges.
@@ -383,7 +386,7 @@ function SchemaFlow() {
     if (!graphData || visibleKeys.size === 0) return;
     layoutGraph(graphData.nodes, visibleKeys, graphData.edges, showColumns);
     setLayoutVersion((v) => v + 1);
-    setTimeout(() => fitView({ padding: 0.15 }), 150);
+    setTimeout(() => fitView({ padding: FIT_VIEW_PADDING }), 150);
   }, [graphData, visibleKeys, showColumns, fitView]);
 
   function isDark() {
@@ -538,7 +541,7 @@ function SchemaFlow() {
             </Button>
             <Button
               variant="secondary" size="sm"
-              onClick={() => fitView({ padding: 0.15 })}
+              onClick={() => fitView({ padding: FIT_VIEW_PADDING })}
             >
               Fit
             </Button>
@@ -967,7 +970,7 @@ function SchemaFlow() {
               onNodeDragStop={onNodeDragStop}
               onPaneClick={onPaneClick}
               fitView
-              fitViewOptions={{ padding: 0.15 }}
+              fitViewOptions={{ padding: FIT_VIEW_PADDING }}
               minZoom={0.05}
               maxZoom={2}
               proOptions={{ hideAttribution: true }}
