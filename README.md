@@ -193,7 +193,6 @@ The same documentation is in the app: click the book icon in the top bar, or ope
 - [Database Migrations](docs/development/database-migrations.md)
 - [Setting Up a Test Cluster](docs/development/test-cluster-setup.md)
 - [Building a Standalone Binary](docs/development/binary-build.md)
-- [OTel test lab](deploy/otel-e2e/README.md): a two-shard ClickHouse&reg; cluster, SigNoz, ClickStack and the OpenTelemetry Demo, to test the OTel pages
 
 ---
 

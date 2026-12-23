@@ -278,9 +278,18 @@ the source, so that CHOps finds the query on every server. With **Read the table
 directly**, CHOps reads only the first server of the cluster.
 
 ClickHouse writes a query to the span log only when tracing is on for that
-query. To turn it on, set `opentelemetry_start_trace_probability` in a settings
-profile, for example `0.01` for one query in 100. You can also send a
-`traceparent` header with a query. A high value adds load to the server.
+query. How to turn it on depends on how the query reaches ClickHouse:
+
+- **SQL editor of CHOps:** add the setting to the query, for example
+  `SELECT count() FROM my_table SETTINGS opentelemetry_start_trace_probability = 1`.
+  CHOps then sends the `traceparent` header that ClickHouse needs. With a value
+  between 0 and 1, CHOps traces that part of the runs. An export is not traced.
+- **Native clients,** for example `clickhouse-client`: set
+  `opentelemetry_start_trace_probability` in the query or in a settings profile,
+  for example `0.01` for one query in 100. A high value adds load to the server.
+- **Other HTTP clients:** send a `traceparent` header with the query. Over HTTP,
+  ClickHouse does not start a trace from the setting, also not from a settings
+  profile.
 
 The span log has no service map, because all its spans come from ClickHouse.
 

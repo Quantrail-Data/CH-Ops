@@ -128,7 +128,3 @@ Because many frontend tests read source as strings rather than running it, front
 The `Run Unit Tests` GitHub Actions workflow runs on pull requests and on pushes to `main` and `testing`. It sets up Bun 1.4.4, installs dependencies (`bun install --frozen-lockfile`), checks for sensitive data in console logging (`bun run check:sensitive-logging`), runs the full suite with coverage (`bun run test:coverage`), and runs the linter (`bun run lint`). The full suite includes every frontend test file. A lint error fails the build, but a lint warning does not. It also generates a coverage summary with `scripts/coverage-report.mjs` and uploads it as an artifact. A separate `Post Coverage Comment` workflow then posts that summary as a PR comment.
 
 A separate `Verify Binary Build` job compiles the standalone binary as a build-only check with `bun run build:standalone:linux`, and smoke-tests the result. This confirms the binary still compiles and starts.
-
-## The OTel test lab
-
-The unit tests use a fake ClickHouse&reg;. To test the OTel pages with real data, use the lab in `deploy/otel-e2e`. It runs a two-shard ClickHouse&reg; cluster with Keeper, SigNoz, ClickStack, CHOps and the OpenTelemetry Demo, and sends the same data to all three backends. See `deploy/otel-e2e/README.md`.

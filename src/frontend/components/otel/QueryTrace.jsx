@@ -52,9 +52,9 @@ export default function QueryTrace() {
           <p>{problem.message}</p>
           {problem.reason === "no-trace" && (
             <p>
-              ClickHouse writes a query to the span log only when tracing is on for that query. Set{" "}
-              <code>opentelemetry_start_trace_probability</code> in a settings profile, or send a <code>traceparent</code>{" "}
-              header with the query. A high value adds load to the server.
+              ClickHouse writes a query to the span log only when tracing is on for that query. In the SQL editor, add{" "}
+              <code>SETTINGS opentelemetry_start_trace_probability = 1</code> to the query and run it again. Other HTTP
+              clients must send a <code>traceparent</code> header.
             </p>
           )}
           {problem.reason === "no-source" && isAdmin && (

@@ -234,9 +234,10 @@ function ServicesTable({ red, onPick }) {
 function SpanLogHelp() {
   return (
     <Notice tone="info" style={{ marginTop: 8 }}>
-      ClickHouse writes a query to the span log only when tracing is on for that query. Set{" "}
-      <code>opentelemetry_start_trace_probability</code> in a settings profile (for example 0.01 traces one query in
-      100), or send a <code>traceparent</code> header with the query. A high value adds load to the server.
+      ClickHouse writes a query to the span log only when tracing is on for that query. In the
+      SQL editor, add <code>SETTINGS opentelemetry_start_trace_probability = 1</code> to the query. For native clients,
+      you can set it in a settings profile (for example 0.01 traces one query in 100). Other HTTP clients must send a{" "}
+      <code>traceparent</code> header. A high value adds load to the server.
     </Notice>
   );
 }

@@ -403,8 +403,6 @@ export default function DataTable({
     variant === "single" ? " dt-single" : variant === "fixed" ? " dt-fixed" : ""
   }`;
 
-
-console.log(rows)
   // A query with no result table (CREATE, INSERT, ...): only the logo, in the
   // middle of the whole results area. Inside the 200 px empty table it was
   // cut off.

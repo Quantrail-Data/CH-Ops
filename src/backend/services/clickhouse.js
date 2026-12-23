@@ -2,9 +2,11 @@
 // Author: Kathir Moorthy
 // Copyright (C) 2026 Quantrail™ Data Private Limited
 
+import { randomBytes } from "node:crypto";
 import {
   isDataQuery as sqlIsDataQuery,
   leadingKeyword,
+  traceProbability,
 } from "../../shared/sqlClassify.js";
 import { getCaBundle } from "./trustedCa.js";
 import { getConfig } from "./appConfig.js";
@@ -13,6 +15,15 @@ import { getConfig } from "./appConfig.js";
 
 function maxResultBytes() {
   return getConfig("query.maxResultBytes");
+}
+
+// Over HTTP, ClickHouse ignores opentelemetry_start_trace_probability and starts
+// a trace only for a traceparent header. So a query that sets it gets the header.
+function traceHeaders(sql) {
+  if (Math.random() >= traceProbability(sql)) return {};
+  const traceId = randomBytes(16).toString("hex");
+  const spanId = randomBytes(8).toString("hex");
+  return { traceparent: `00-${traceId}-${spanId}-01` };
 }
 
 export async function executeQuery({
@@ -98,6 +109,7 @@ export async function executeQuery({
         "X-ClickHouse-User": user,
         "X-ClickHouse-Key": password,
         "X-ClickHouse-Summary": "1",
+        ...traceHeaders(fullSql),
       },
       body: fullSql,
       signal: abortSignal,
