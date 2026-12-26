@@ -53,7 +53,7 @@
     "@fontsource-variable/atkinson-hyperlegible-next": "^5.3.1",
     "@fontsource/b612": "^5.3.1",
     "@fontsource/red-hat-mono": "^5.3.1",
-    "@google/genai": "^3.10.0",
+    "@google/genai": "^3.12.0",
     "@lezer/highlight": "^1.2.5",
     "@mistralai/mistralai": "^2.7.0",
     "@opentelemetry/api": "^1.10.0",
