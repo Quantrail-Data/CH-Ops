@@ -85,7 +85,7 @@
     "react-day-picker": "^10.0.3",
     "react-dom": "19.3.1",
     "react-otp-input": "^3.1.1",
-    "react-resizable-panels": "4.27.4",
+    "react-resizable-panels": "4.28.0",
     "react-router-dom": "7.18.7",
     "sonner": "2.0.8",
     "sql-formatter": "15.10.1",
