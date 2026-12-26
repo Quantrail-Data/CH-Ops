@@ -78,7 +78,7 @@
     "js-yaml": "5.6.0",
     "jsonwebtoken": "9.0.3",
     "motion": "15.0.3",
-    "nodemailer": "10.6.7",
+    "nodemailer": "11.1.0",
     "openai": "^7.74.1",
     "pdfkit": "^0.21.0",
     "react": "19.3.1",
