@@ -75,6 +75,7 @@ import AIDDLModelComponent from "../common/AIDDLModelComponent.jsx";
 import { Button, Input, Notice } from "../ui/index.jsx";
 import { Modal } from "../ui/modal.jsx";
 import { fullChartDataURL } from "../common/ChartToolbar.jsx";
+import EyeButton from "../common/EyeButton.jsx";
 
 const DDLTABLE_DATABASE_KEY = "chops-ddl-details";
 
@@ -453,6 +454,7 @@ export default function QueryEditor({
   const [updateSelection, setUpdateSelection] = useState([]);
   const [isUpdateSelectAll, setIsUpdateSelectAll] = useState(false);
   const [dbLoading, setDBLoading] = useState({ flag: false, message: null });
+  const [btnFocused,setBtnFocused] = useState(false)
   const [alertMessage, setAlertMessage] = useState({
     flag: false,
     message: null,
@@ -1892,7 +1894,7 @@ export default function QueryEditor({
     : // NO HEIGHT HERE.
       // This was 90.5vh, an inline style, which beats the stylesheet and is why
       // fixing .editor-shell in global.css changed nothing at all.
-      { height: "90.5vh" };
+      { height: "90.8vh" };
 
   const effectiveQueryId = featureQueryId || lastQueryId || qidFromUrl || null;
 
@@ -2299,17 +2301,7 @@ export default function QueryEditor({
                     }}
                     autoComplete="off"
                   />
-                  <button type="button" className="password-eye" aria-label={isViewFlag ? "Hide password" : "Show password"} aria-pressed={!!(isViewFlag)} onClick={() => setIsViewFlag(!isViewFlag)}>
-                    <Icon
-                      className={isViewFlag ? "ti ti-eye-off" : "ti ti-eye"}
-                      style={{
-                        position: "absolute",
-                        right: "10px",
-                        top: "17%",
-                        fontSize: "1.0625rem",
-                      }}
-                    />
-                  </button>
+                  <EyeButton isViewFlag={isViewFlag} setIsViewFlag={setIsViewFlag} />
                 </div>
               </span>
               <Button

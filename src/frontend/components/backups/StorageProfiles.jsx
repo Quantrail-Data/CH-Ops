@@ -10,6 +10,7 @@ import { useAuth } from "../../App.jsx";
 import { isMissingFileError } from "../../../shared/backupSql.js";
 import useEmptyContainerHeight from "../../hooks/useEmptyContainerHeight.js";
 import { Button, Input, FormField, Notice } from "../ui/index.jsx";
+import EyeButton from "../common/EyeButton.jsx";
 
 const AlerteditComponent = () => {
   return (
@@ -639,27 +640,7 @@ export default function StorageProfiles({mainRef}) {
                   onClick={() => showMessageAlertContainer()}
                 />
 
-                <button type="button" aria-label={accessKeyView ? "Hide secret key" : "Show secret key"} aria-pressed={!!(accessKeyView)}
-                  className="password-eye"
-                  style={
-                    editing
-                      ? { display: "none" }
-                      : {
-                          position: "absolute",
-                          right: "15px",
-                          top: "22%",
-                          cursor: "pointer",
-                        }
-                  }
-                  title={accessKeyView ? "hide" : "show"}
-                  onClick={() => setAccessKeyView(!accessKeyView)}
-                >
-                  {accessKeyView ? (
-                    <Icon className="ti ti-eye-off" />
-                  ) : (
-                    <Icon className="ti ti-eye" />
-                  )}
-                </button>
+                <EyeButton isViewFlag={accessKeyView} setIsViewFlag={setAccessKeyView} />
               </div>
             </FormField>
           </div>

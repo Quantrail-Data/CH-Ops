@@ -265,5 +265,3 @@ export default function SortableDataTable({
     </div>
   );
 }
-// Yesterday I fixed the issuen in kubernates page and fix some UI issues and also complete one concept in go excercise.
-//  Today I going fix the aligment issues and continue sidecar challenge and practise go 

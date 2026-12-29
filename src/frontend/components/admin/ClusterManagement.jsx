@@ -14,6 +14,7 @@ import ConfirmDialog from "../editor/ConfirmDialog.jsx";
 import ToggleSwitch from "../common/ToggleSwitch.jsx";
 import useEmptyContainerHeight from "../../hooks/useEmptyContainerHeight.js"; 
 import { Modal } from "../ui/modal.jsx";
+import EyeButton from "../common/EyeButton.jsx";
 
 const MAX_CLUSTERS = 3;
 const ROLE_LEVEL = { readonly: 0, editor: 1, admin: 2, superadmin: 3 };
@@ -104,23 +105,7 @@ function NodeClusterComponent({
                 : ""
             }
           />
-          <button type="button" aria-label={showPassword ? "Hide password" : "Show password"} aria-pressed={!!(showPassword)}
-            className="password-eye"
-            style={{
-              position: "absolute",
-              right: "15px",
-              top: "22%",
-              cursor: "pointer",
-            }}
-            title={showPassword ? "hide" : "show"}
-            onClick={() => setShowPassword(!showPassword)}
-          >
-            {showPassword ? (
-              <Icon className="ti ti-eye-off" />
-            ) : (
-              <Icon className="ti ti-eye" />
-            )}
-          </button>
+          <EyeButton isViewFlag={showPassword} setIsViewFlag={setShowPassword} />
         </div>
       </FormField>
 

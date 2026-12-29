@@ -20,6 +20,7 @@ import { AnimatePresence, motion } from "motion/react";
 import { createPortal } from "react-dom";
 import AIDDLModelComponent from "../common/AIDDLModelComponent.jsx";
 import { Button, Input } from "../ui/index.jsx";
+import EyeButton from "../common/EyeButton.jsx";
 
 const DDLTABLE_DATABASE_KEY = "chops-ddl-details";
 
@@ -1645,17 +1646,7 @@ function QuriozChatComponent({ ScrollBottomAuto }) {
                     }}
                     autoComplete="off"
                   />
-                  <button type="button" className="password-eye" aria-label={isViewFlag ? "Hide password" : "Show password"} aria-pressed={!!(isViewFlag)} onClick={() => setIsViewFlag(!isViewFlag)}>
-                    <Icon
-                      className={isViewFlag ? "ti ti-eye-off" : "ti ti-eye"}
-                      style={{
-                        position: "absolute",
-                        right: "10px",
-                        top: "17%",
-                        fontSize: "1.0625rem",
-                      }}
-                    />
-                  </button>
+                  <EyeButton isViewFlag={isViewFlag} setIsViewFlag={setIsViewFlag} />
                 </div>
               </span>
               <Button

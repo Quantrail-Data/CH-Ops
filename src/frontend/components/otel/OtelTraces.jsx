@@ -29,7 +29,7 @@ export function isSpanLogSource(source) {
 export function NoSourceYet({ isAdmin, what }) {
   const navigate = useNavigate();
   return (
-    <div className="empty-state" style={{ padding: 40 }}>
+    <div className="empty-state" style={{ padding: 40,height:"80vh" }}>
       <Icon className="ti ti-topology-star-3" />
       <p>
         No OTel source with {what} on this cluster yet.{" "}
