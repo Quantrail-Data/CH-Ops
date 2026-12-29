@@ -30,6 +30,7 @@ describe("what actually renders", () => {
       ["keyword", keyword], ["function", fn], ["string", str],
       ["number", num], ["table", table],
     ]) {
+      console.log(label)
       expect(c, `${label} has no highlight class`).not.toBe("");
     }
     // And no two the same.
@@ -61,3 +62,4 @@ describe("what actually renders", () => {
     }
   });
 });
+
