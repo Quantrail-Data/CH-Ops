@@ -15,6 +15,7 @@ import AlertBanner from "../layout/AlertBanner.jsx";
 import { useAuth } from "../../App.jsx";
 import OnClusterBanner, { useRbacContext } from "./OnClusterBanner.jsx";
 import { Input, Button, FormField, Notice } from "../ui/index.jsx";
+import EyeButton from "../common/EyeButton.jsx";
 
 const ROLE_LEVEL = { readonly: 0, editor: 1, admin: 2, superadmin: 3 };
 const ACCESS_TYPES = [
@@ -327,19 +328,7 @@ function CreateUser({ clusters, roles, setResult, onSuccess, rbac }) {
               onChange={(e) => u("password", e.target.value)}
               disabled={f.authMethod === "no_password" || !isAdmin}
             />
-            <button type="button" aria-label={showPassword ? "Hide password" : "Show password"} aria-pressed={!!(showPassword)}
-              className="password-eye"
-              style={{
-                position: "absolute",
-                right: "15px",
-                top: "22%",
-                cursor: "pointer",
-              }}
-              title={showPassword ? "hide" : "show"}
-              onClick={() => setShowpassword(!showPassword)}
-            >
-              {showPassword ? <Icon className="ti ti-eye-off" /> : <Icon className="ti ti-eye" />}
-            </button>
+            <EyeButton isViewFlag={showPassword} setIsViewFlag={setShowpassword} />
           </div>
         </FormField>
       </div>
@@ -616,19 +605,7 @@ function AlterUser({ users, clusters, roles, setResult, onSuccess, rbac }) {
               onChange={(e) => u("password", e.target.value)}
               disabled={f.authMethod === "no_password" || !isAdmin}
             />
-            <button type="button" aria-label={showPassword ? "Hide password" : "Show password"} aria-pressed={!!(showPassword)}
-              className="password-eye"
-              style={{
-                position: "absolute",
-                right: "15px",
-                top: "22%",
-                cursor: "pointer",
-              }}
-              title={showPassword ? "hide" : "show"}
-              onClick={() => setShowpassword(!showPassword)}
-            >
-              {showPassword ? <Icon className="ti ti-eye-off" /> : <Icon className="ti ti-eye" />}
-            </button>
+            <EyeButton isViewFlag={showPassword} setIsViewFlag={setShowpassword} />
           </div>
         </FormField>
         <div

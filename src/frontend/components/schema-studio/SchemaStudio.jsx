@@ -20,6 +20,7 @@ import StepEngine from "./StepEngine.jsx";
 import StepGenerate from "./StepGenerate.jsx";
 import "./studio.css";
 import { Button, Input, Notice } from "../ui/index.jsx";
+import EyeButton from "../common/EyeButton.jsx";
 
 const STEPS = ["Source", "Schema", "Engine", "Generate"];
 
@@ -226,14 +227,7 @@ function ConnectPanel({ onConnected }) {
         <div style={{ width: "100%", position: "relative" }}>
           <Input  style={{ width: "100%", paddingRight: "35px" }} type={showPassword ? "text" : "password"} value={password}
             onChange={(e) => setPassword(e.target.value)} />
-          <button type="button" aria-label={showPassword ? "Hide password" : "Show password"} aria-pressed={!!(showPassword)}
-            className="password-eye"
-            style={{ position: "absolute", right: "15px", top: "22%", cursor: "pointer" }}
-            title={showPassword ? "hide" : "show"}
-            onClick={() => setShowPassword(!showPassword)}
-          >
-            {showPassword ? <Icon className="ti ti-eye-off" /> : <Icon className="ti ti-eye" />}
-          </button>
+          <EyeButton isViewFlag={showPassword} setIsViewFlag={setShowPassword} />
         </div>
       </div>
 

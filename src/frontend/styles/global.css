@@ -2649,7 +2649,7 @@ input[type="datetime-local"] {
 /* COPYRIGHT */
 .copyright-footer {
   position: relative;
-  padding: 8px 16px;
+  padding: 11px 16px;
   text-align: center;
   font-size: 0.6875rem;
   color: var(--text-muted);
@@ -6100,7 +6100,7 @@ html.motion-off .login-slide-text {
 }
 
 .password-eye:focus-visible {
-  outline: 2px solid var(--accent);
+  outline: none;
   outline-offset: 2px;
   border-radius: var(--radius-xs);
 }

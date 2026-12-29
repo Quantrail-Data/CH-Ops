@@ -26,6 +26,7 @@ import { apiFetch } from "../../utils/api.js";
 import AIDDLButton from "../common/AIDDLButton.jsx";
 import AIDDLModelComponent from "../common/AIDDLModelComponent.jsx";
 import { Button, Input, Notice } from "../ui/index.jsx";
+import EyeButton from "../common/EyeButton.jsx";
 
 // Keep at most this many result rows in the DOM,
 const RESULT_MAX_ROWS = 100;
@@ -1078,17 +1079,7 @@ export default function ComparisonView({ mode, onModeChange, active = true }) {
                     }}
                     autoComplete="off"
                   />
-                  <button type="button" className="password-eye" aria-label={isViewFlag ? "Hide password" : "Show password"} aria-pressed={!!(isViewFlag)} onClick={() => setIsViewFlag(!isViewFlag)}>
-                    <Icon
-                      className={isViewFlag ? "ti ti-eye-off" : "ti ti-eye"}
-                      style={{
-                        position: "absolute",
-                        right: "10px",
-                        top: "17%",
-                        fontSize: "1.0625rem",
-                      }}
-                    />
-                  </button>
+                 <EyeButton isViewFlag={isViewFlag} setIsViewFlag={setIsViewFlag} />
                 </div>
               </span>
               <Button

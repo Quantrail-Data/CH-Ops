@@ -6,6 +6,7 @@ import Icon from "../common/Icon.jsx";
 import { useAuth, useTheme } from "../../App.jsx";
 import { apiFetch } from "../../utils/api.js";
 import { Button, Input, FormField, Notice } from "../ui/index.jsx";
+import EyeButton from "../common/EyeButton.jsx";
 
 export default function SetupPassword({token}) {
   const { login, logout } = useAuth();
@@ -91,14 +92,7 @@ export default function SetupPassword({token}) {
                 required
                 autoFocus
               />
-              <button type="button" aria-label={showCurrentPw ? "Hide password" : "Show password"} aria-pressed={!!(showCurrentPw)}
-                className="password-eye"
-                style={{ position: "absolute", right: 15, top: "22%", cursor: "pointer" }}
-                title={showCurrentPw ? "hide" : "show"}
-                onClick={() => setShowCurrentPw(!showCurrentPw)}
-              >
-                {showCurrentPw ? <Icon className="ti ti-eye-off" /> : <Icon className="ti ti-eye" />}
-              </button>
+              <EyeButton isViewFlag={showCurrentPw} setIsViewFlag={setShowCurrentPw} />
             </div>
           </FormField>
           <div className="form-group" style={{ marginBottom: 14 }}>
@@ -111,14 +105,7 @@ export default function SetupPassword({token}) {
                 onChange={(e) => setConfirmPassword(e.target.value)}
                 required
               />
-              <button type="button" aria-label={showNewPw ? "Hide password" : "Show password"} aria-pressed={!!(showNewPw)}
-                className="password-eye"
-                style={{ position: "absolute", right: 15, top: "22%", cursor: "pointer" }}
-                title={showNewPw ? "hide" : "show"}
-                onClick={() => setShowNewPw(!showNewPw)}
-              >
-                {showNewPw ? <Icon className="ti ti-eye-off" /> : <Icon className="ti ti-eye" />}
-              </button>
+              <EyeButton isViewFlag={showNewPw} setIsViewFlag={setShowNewPw} />
             </div>
             {/* {confirmPassword && confirm && confirmPassword === confirm && (
               <div style={{ marginTop: 4, display: 'flex', alignItems: 'center', gap: 4, color: 'var(--success)', fontSize: '12px' }}>

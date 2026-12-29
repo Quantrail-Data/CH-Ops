@@ -319,7 +319,7 @@ export default function Sidebar({
               <CollapsibleContent className="sidebar-children">
                 {section.children.map((item) => {
                   const itemRoute = item.id === "/qurioz" ? item.id.replace("/", "") : item.id;
-                  const isActive = baseRoute(currentRoute) === itemRoute;
+                  const isActive = baseRoute(currentRoute).includes(itemRoute);
                   return (
                     <button
                       type="button"
