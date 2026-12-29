@@ -1,7 +1,7 @@
 import { useState } from "react";
 import Icon from "./Icon";
 
-export default function ({isViewFlag, setIsViewFlag}) {
+export default function EyeButton({isViewFlag, setIsViewFlag}) {
   const [btnFocused, setBtnFocused] = useState(false);
 
 
