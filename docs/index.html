@@ -21,59 +21,62 @@
          the same fonts, colors and tokens, in the light and the dark theme. */
       :root,
       body:not(.dark-mode) {
-        --bg-page: #F4F5F8;
-        --bg-surface: #FFFFFF;
-        --bg-raised: #FFFFFF;
-        --bg-sunken: #ECEEF2;
-        --bg-hover: #F0F2F6;
-        --border-default: #E2E5EB;
-        --border-strong: #CDD2DC;
-        --text-primary: #0F1320;
+        --bg-page: #f4f5f8;
+        --bg-surface: #ffffff;
+        --bg-raised: #ffffff;
+        --bg-sunken: #eceef2;
+        --bg-hover: #f0f2f6;
+        --border-default: #e2e5eb;
+        --border-strong: #cdd2dc;
+        --text-primary: #0f1320;
         --text-secondary: #384154;
-        --text-muted: #5B6478;
-        --accent: #4F46E5;
-        --accent-hover: #4338CA;
+        --text-muted: #5b6478;
+        --accent: #4f46e5;
+        --accent-hover: #4338ca;
         --accent-soft: rgba(79, 70, 229, 0.08);
-        --th-bg: #F8F9FB;
+        --th-bg: #f8f9fb;
         --selection-bg: rgba(79, 70, 229, 0.3);
-        --code-keyword: #6D28D9;
-        --code-string: #13773A;
-        --code-number: #0369A1;
-        --code-function: #1D4ED8;
-        --code-operator: #C02626;
-        --code-variable: #8C5405;
-        --code-comment: #5B6478;
+        --code-keyword: #6d28d9;
+        --code-string: #13773a;
+        --code-number: #0369a1;
+        --code-function: #1d4ed8;
+        --code-operator: #c02626;
+        --code-variable: #8c5405;
+        --code-comment: #5b6478;
         --theme-color: var(--accent);
         --sidebar-width: 260px;
-        --base-font-family: "Atkinson Hyperlegible Next", system-ui, -apple-system, "Segoe UI", sans-serif;
+        --base-font-family:
+          "Atkinson Hyperlegible Next", system-ui, -apple-system, "Segoe UI",
+          sans-serif;
         --heading-font-family: var(--base-font-family);
-        --code-font-family: "Atkinson Hyperlegible Mono", ui-monospace, monospace;
+        --code-font-family:
+          "Atkinson Hyperlegible Mono", ui-monospace, monospace;
         --base-font-size: 16px;
       }
 
       body.dark-mode {
-        --bg-page: #070B17;
-        --bg-surface: #0D1324;
-        --bg-raised: #131A2E;
-        --bg-sunken: #0A0F1D;
-        --bg-hover: #161E35;
-        --border-default: #1E2740;
-        --border-strong: #2A3556;
-        --text-primary: #ECEFF4;
-        --text-secondary: #B6BECD;
-        --text-muted: #8C95A8;
-        --accent: #9590FF;
-        --accent-hover: #ABA7FF;
+        --bg-page: #070b17;
+        --bg-surface: #0d1324;
+        --bg-raised: #131a2e;
+        --bg-sunken: #0a0f1d;
+        --bg-hover: #161e35;
+        --border-default: #1e2740;
+        --border-strong: #2a3556;
+        --text-primary: #eceff4;
+        --text-secondary: #b6becd;
+        --text-muted: #8c95a8;
+        --accent: #9590ff;
+        --accent-hover: #aba7ff;
         --accent-soft: rgba(149, 144, 255, 0.12);
-        --th-bg: #131A2E;
+        --th-bg: #131a2e;
         --selection-bg: rgba(149, 144, 255, 0.5);
-        --code-keyword: #B8B5FF;
-        --code-string: #3FD69A;
-        --code-number: #4CC9F0;
-        --code-function: #7DB4FF;
-        --code-operator: #FF7A7A;
-        --code-variable: #F5B83D;
-        --code-comment: #8C95A8;
+        --code-keyword: #b8b5ff;
+        --code-string: #3fd69a;
+        --code-number: #4cc9f0;
+        --code-function: #7db4ff;
+        --code-operator: #ff7a7a;
+        --code-variable: #f5b83d;
+        --code-comment: #8c95a8;
         --theme-color: var(--accent);
       }
 
@@ -180,7 +183,7 @@
 
       .sidebar-toggle .sidebar-toggle-button {
         background: var(--accent);
-        color: #FFFFFF;
+        color: #ffffff;
       }
 
       /* Page text. */
@@ -259,19 +262,39 @@
         border-radius: 8px;
       }
 
-      .markdown-section pre code {
-        color: var(--text-primary);
-        background: none;
-        border: none;
+      .markdown-section code {
+        color: var(--text-primary) !important;
+        background: none !important;
+        border-radius: 10px !important;
+        padding: 5px 10px !important;
       }
-
-      .token.comment { color: var(--code-comment); }
-      .token.keyword { color: var(--code-keyword); font-weight: 600; }
-      .token.string { color: var(--code-string); }
-      .token.number { color: var(--code-number); }
-      .token.function { color: var(--code-function); }
-      .token.operator { color: var(--code-operator); }
-      .token.variable { color: var(--code-variable); }
+      .markdown-section pre code {
+        color: var(--text-primary) !important;
+        background: none !important;
+        border: none !important;
+      }
+      .token.comment {
+        color: var(--code-comment);
+      }
+      .token.keyword {
+        color: var(--code-keyword);
+        font-weight: 600;
+      }
+      .token.string {
+        color: var(--code-string);
+      }
+      .token.number {
+        color: var(--code-number);
+      }
+      .token.function {
+        color: var(--code-function);
+      }
+      .token.operator {
+        color: var(--code-operator);
+      }
+      .token.variable {
+        color: var(--code-variable);
+      }
 
       /* Tables: the data font of the app (B612), a raised header row. */
       .markdown-section table {
@@ -383,6 +406,7 @@
     <div id="app"></div>
     <script>
       var isDark = document.body.classList.contains("dark-mode");
+
       function applyDocsTheme(dark) {
         document.body.classList.toggle("dark-mode", dark);
         var btn = document.getElementById("docs-theme-btn");
@@ -397,7 +421,6 @@
         applyDocsTheme(!isDark);
         try {
           localStorage.setItem("chops_docs_theme", isDark ? "light" : "dark");
-          
         } catch {}
       }
       (function () {
@@ -436,15 +459,13 @@
                 const imgLogo = document.createElement("img");
                 imgLogo.className = "logo-img";
                 var isDark = document.body.classList.contains("dark-mode");
-                imgLogo.src = isDark ? "./chops-light.svg" : "./chops-dark.svg"; 
+                imgLogo.src = isDark ? "./chops-light.svg" : "./chops-dark.svg";
                 anchorTag.prepend(imgLogo);
               }
             });
           },
         ],
       };
-
-      
     </script>
     <script src="https://cdn.jsdelivr.net/npm/docsify@4/lib/docsify.min.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/docsify-sidebar-collapse@1/dist/docsify-sidebar-collapse.min.js"></script>
